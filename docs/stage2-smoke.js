@@ -220,7 +220,7 @@ for (const p of regular) {
 }
 assert.strictEqual(miniCtx.arcs.filter(a => a.fill === '#ffd166').length, 0, 'no charted marker before any visit');
 assert.strictEqual(getEl('friendLabel').textContent, 'Mira', 'initial focused HUD Mira');
-assert.strictEqual(getEl('friendHearts').textContent, '♡♡♡', 'initial hearts');
+assert.strictEqual((getEl('friendHearts').innerHTML.match(/fill="#d6336c"/g) || []).length, 0, 'initial hearts filled=0 (svg)');
 console.log('PASS runtime: minimap 11 isles, 18 pearls clear of all 11, no charted marker yet, HUD regression OK');
 
 // --- Chart Coral Atoll by sailing near its shore ---
