@@ -926,17 +926,110 @@
   }
 
   /* ---------------- Audio (synthesized, guarded) ---------------- */
+  // Master chain: loops + jingles all route through masterGain, so mute is
+  // a single switch. Loops are code-generated (no audio files), started
+  // lazily on the first user gesture, and no-op safely without WebAudio.
   var audioCtx = null;
   var muted = false;
+  var masterGain = null;
+  var loopsStarted = false;
+  var pluckTimer = 0;
+  var pluckIndex = 0;
+  var gullTimer = 3;
+  var PLUCK_SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
+  var PLUCK_PATTERN = [0, 2, 4, 2, 1, 3, 4, 2, 0, 2, 3, 1];
 
   function ensureAudio() {
-    if (audioCtx || muted) return;
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
-    } catch (err) {
-      audioCtx = null;
+    if (muted) return;
+    if (!audioCtx) {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      } catch (err) {
+        audioCtx = null;
+      }
     }
+    if (audioCtx) startLoops();
+  }
+
+  function startLoops() {
+    if (!audioCtx || loopsStarted) return;
+    loopsStarted = true;
+    try {
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = muted ? 0 : 1;
+      masterGain.connect(audioCtx.destination);
+      // Waves: looping generated noise -> lowpass -> breathing gain (LFO).
+      var len = Math.floor(audioCtx.sampleRate * 2);
+      var buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      var data = buffer.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      var noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+      var waveFilter = audioCtx.createBiquadFilter();
+      waveFilter.type = 'lowpass';
+      waveFilter.frequency.value = 480;
+      waveFilter.Q.value = 0.6;
+      var waveGain = audioCtx.createGain();
+      waveGain.gain.value = 0.055;
+      var lfo = audioCtx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.value = 0.13;
+      var lfoGain = audioCtx.createGain();
+      lfoGain.gain.value = 0.025;
+      lfo.connect(lfoGain);
+      lfoGain.connect(waveGain.gain);
+      noise.connect(waveFilter);
+      waveFilter.connect(waveGain);
+      waveGain.connect(masterGain);
+      noise.start();
+      lfo.start();
+    } catch (err) { /* audio is optional decoration */ }
+  }
+
+  // Ukulele-ish pluck: pentatonic triangle note with a fast decay, low gain.
+  function playPluck() {
+    if (!audioCtx || !masterGain) return;
+    try {
+      var freq = PLUCK_SCALE[PLUCK_PATTERN[pluckIndex % PLUCK_PATTERN.length]];
+      pluckIndex++;
+      var t0 = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      var g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.11, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.38);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(t0);
+      osc.stop(t0 + 0.42);
+    } catch (err) { /* audio is optional decoration */ }
+  }
+
+  // Seagull: a few descending sine chirps with a soft envelope, code-only.
+  function playGull() {
+    if (!audioCtx || !masterGain) return;
+    try {
+      var chirps = 2 + Math.floor(Math.random() * 2);
+      for (var i = 0; i < chirps; i++) {
+        var t0 = audioCtx.currentTime + i * 0.28;
+        var osc = audioCtx.createOscillator();
+        osc.type = 'sine';
+        var f0 = 2100 + Math.random() * 500;
+        osc.frequency.setValueAtTime(f0, t0);
+        osc.frequency.exponentialRampToValueAtTime(f0 * 0.62, t0 + 0.16);
+        var g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.045, t0 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(t0);
+        osc.stop(t0 + 0.22);
+      }
+    } catch (err) { /* audio is optional decoration */ }
   }
 
   function tone(freq, delay, dur, type, gain) {
@@ -950,7 +1043,7 @@
       g.gain.setValueAtTime(gain || 0.08, t0);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc.connect(g);
-      g.connect(audioCtx.destination);
+      g.connect(masterGain || audioCtx.destination);
       osc.start(t0);
       osc.stop(t0 + dur + 0.02);
     } catch (err) { /* audio is optional decoration */ }
@@ -967,6 +1060,9 @@
   function setMuted(m) {
     muted = m;
     el.muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    if (audioCtx && masterGain) {
+      masterGain.gain.setTargetAtTime(m ? 0 : 1, audioCtx.currentTime, 0.05);
+    }
     if (!muted) ensureAudio();
   }
 
@@ -1373,6 +1469,21 @@
         }
       } else if (tq.type === 'escort') {
         updateEscort(tf, dt);
+      }
+    }
+
+    // Ambient loop scheduling (game-time driven; frozen while paused or in
+    // dialogue by the early return above; skipped entirely while muted).
+    if (audioCtx && !muted) {
+      pluckTimer += dt;
+      if (pluckTimer >= 0.42) {
+        pluckTimer -= 0.42;
+        playPluck();
+      }
+      gullTimer -= dt;
+      if (gullTimer <= 0) {
+        playGull();
+        gullTimer = 4 + Math.random() * 9;
       }
     }
 
