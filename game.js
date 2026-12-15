@@ -24,13 +24,25 @@
 
   /* ---------------- World data ---------------- */
   // dockDir: direction from the isle centre to its dock end.
-  // landmark: 'cottage' | 'lighthouse' | 'rocks' (drawIsland switches on this).
+  // landmark: 'cottage' | 'lighthouse' | 'rocks' | 'ruins' (drawIsland switches on this).
   // ids are stable save keys (Stage 5) — never rename.
   var islands = [
     { id: 'mira-isle', name: "Mira's Isle", x: 700, y: 700, rx: 215, ry: 150, dockDir: { x: 1, y: 0.55 }, landmark: 'cottage', palms: [[-90, -40], [40, -70], [110, 30], [-30, 70]] },
     { id: 'palm-rest', name: 'Palm Rest', x: 1950, y: 500, rx: 245, ry: 165, dockDir: { x: -0.8, y: 0.6 }, landmark: 'rocks', palms: [[-120, 20], [20, -80], [130, -10], [-40, 90]] },
-    { id: 'rocky-cay', name: 'Rocky Cay', x: 2120, y: 1420, rx: 205, ry: 175, dockDir: { x: -0.6, y: -0.8 }, landmark: 'lighthouse', palms: [[-60, -60], [90, 50]] }
+    { id: 'rocky-cay', name: 'Rocky Cay', x: 2120, y: 1420, rx: 205, ry: 175, dockDir: { x: -0.6, y: -0.8 }, landmark: 'lighthouse', palms: [[-60, -60], [90, 50]] },
+    { id: 'coral-atoll', name: 'Coral Atoll', x: 420, y: 1250, rx: 200, ry: 140, dockDir: { x: 0.9, y: -0.4 }, landmark: 'rocks', palms: [[-90, 20], [70, -40], [-10, 60]] },
+    { id: 'turtle-bay', name: 'Turtle Bay', x: 1150, y: 350, rx: 180, ry: 130, dockDir: { x: 0.2, y: 1 }, landmark: 'cottage', palms: [[-70, -30], [50, 40], [90, -10]] },
+    { id: 'windsong', name: 'Windsong Isle', x: 1550, y: 1050, rx: 220, ry: 160, dockDir: { x: -1, y: 0.25 }, landmark: 'lighthouse', palms: [[-100, 30], [30, -60], [110, 50]] },
+    { id: 'smugglers-rest', name: "Smuggler's Rest", x: 600, y: 1650, rx: 190, ry: 135, dockDir: { x: 0.85, y: -0.5 }, landmark: 'rocks', palms: [[-80, -20], [60, 30]] },
+    { id: 'lagoon', name: 'Lagoon Isle', x: 1350, y: 1650, rx: 230, ry: 150, dockDir: { x: -0.35, y: -1 }, landmark: 'cottage', palms: [[-110, 10], [0, -50], [100, 40], [-40, 60]] },
+    { id: 'seagull-rock', name: 'Seagull Rock', x: 2320, y: 920, rx: 170, ry: 140, dockDir: { x: -1, y: 0.3 }, landmark: 'rocks', palms: [[-50, -30], [60, 20]] },
+    { id: 'orchid', name: 'Orchid Isle', x: 1050, y: 1230, rx: 175, ry: 125, dockDir: { x: 0.7, y: 0.75 }, landmark: 'ruins', palms: [[-70, 20], [40, -40], [80, 30]] },
+    { id: 'northlight', name: 'Northlight Cay', x: 320, y: 320, rx: 185, ry: 135, dockDir: { x: 0.85, y: 0.55 }, landmark: 'lighthouse', palms: [[-60, -20], [50, 30]] }
   ];
+
+  // Runtime charting state: an isle is 'visited' once the boat sails near
+  // its shore (see update()); unvisited isles render muted on the minimap.
+  for (var iv = 0; iv < islands.length; iv++) islands[iv].visited = false;
 
   function islandById(id) {
     for (var i = 0; i < islands.length; i++) {
@@ -107,10 +119,14 @@
   (function scatterPearls() {
     var placed = 0;
     var guard = 0;
+    // Seed candidates by attempt index, not by placed count: a rejected
+    // candidate must advance to the next point (seeding by placed would
+    // retry the same rejected point forever and stall below 18 pearls).
     while (placed < 18 && guard < 600) {
+      var attempt = guard;
       guard++;
-      var x = 120 + seeded(placed * 3 + 1) * (WORLD_W - 240);
-      var y = 120 + seeded(placed * 3 + 2) * (WORLD_H - 240);
+      var x = 120 + seeded(attempt * 3 + 1) * (WORLD_W - 240);
+      var y = 120 + seeded(attempt * 3 + 2) * (WORLD_H - 240);
       var ok = true;
       for (var i = 0; i < islands.length; i++) {
         var isl = islands[i];
@@ -561,6 +577,17 @@
     if (boat.x > WORLD_W - 34) { boat.x = WORLD_W - 34; boat.vx = -Math.abs(boat.vx) * 0.4; }
     if (boat.y > WORLD_H - 34) { boat.y = WORLD_H - 34; boat.vy = -Math.abs(boat.vy) * 0.4; }
 
+    // Charting: first near-shore approach to an isle marks it visited.
+    for (var vi2 = 0; vi2 < islands.length; vi2++) {
+      var visl = islands[vi2];
+      if (visl.visited) continue;
+      var vdx = (boat.x - visl.x) / visl.rx, vdy = (boat.y - visl.y) / visl.ry;
+      if (vdx * vdx + vdy * vdy < 2.25) { // normalized distance < 1.5
+        visl.visited = true;
+        addFloater(visl.x, visl.y - visl.ry - 14, 'Charted: ' + visl.name, '#ffd166');
+      }
+    }
+
     // Friend approach: each friend re-arms after the boat leaves their
     // radius; only the nearest in-range friend auto-opens a dialogue.
     for (var fa = 0; fa < friends.length; fa++) {
@@ -726,6 +753,17 @@
       ctx.fillRect(lx - 9, ly - 16, 18, 9);
       ctx.fillStyle = '#33424a';
       ctx.fillRect(lx - 12, ly - 54, 24, 10);
+    } else if (isl.landmark === 'ruins') {
+      // Broken stone columns + a fallen piece
+      ctx.fillStyle = '#b8b2a4';
+      var cols = [[-62, -28, 34], [-8, -42, 54], [48, -24, 26]];
+      for (var ci2 = 0; ci2 < cols.length; ci2++) {
+        var colX = isl.x + cols[ci2][0], colBase = isl.y + cols[ci2][1], colH = cols[ci2][2];
+        ctx.fillRect(colX - 6, colBase - colH, 12, colH);
+        ctx.fillRect(colX - 9, colBase - colH, 18, 7); // capital
+        ctx.fillRect(colX - 9, colBase - 7, 18, 7); // base
+      }
+      ctx.fillRect(isl.x + 18, isl.y - 30, 30, 10); // fallen column drum
     } else {
       // rocks
       ctx.fillStyle = '#9aa5ab';
@@ -998,6 +1036,8 @@
     mctx.fillRect(0, 0, w, h);
     for (var i = 0; i < islands.length; i++) {
       var isl = islands[i];
+      // Unvisited isles stay muted; charted isles get a gold centre marker.
+      mctx.globalAlpha = isl.visited ? 1 : 0.45;
       mctx.fillStyle = '#eed9a4';
       mctx.beginPath();
       mctx.ellipse(isl.x * sx, isl.y * sy, isl.rx * sx, isl.ry * sy, 0, 0, Math.PI * 2);
@@ -1006,6 +1046,13 @@
       mctx.beginPath();
       mctx.ellipse(isl.x * sx, isl.y * sy, isl.rx * sx * 0.78, isl.ry * sy * 0.72, 0, 0, Math.PI * 2);
       mctx.fill();
+      mctx.globalAlpha = 1;
+      if (isl.visited) {
+        mctx.fillStyle = '#ffd166';
+        mctx.beginPath();
+        mctx.arc(isl.x * sx, isl.y * sy, 3, 0, Math.PI * 2);
+        mctx.fill();
+      }
     }
     // friend markers + active quest items, per friend
     for (var mf = 0; mf < friends.length; mf++) {
