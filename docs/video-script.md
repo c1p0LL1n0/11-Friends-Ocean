@@ -74,3 +74,14 @@ at recording time; show real gameplay capture, no mocked-up footage.
   narrate unshipped mechanics.
 - Export ≤ 5:00 total including end card; add the link to
   [submission-checklist.md](submission-checklist.md) when uploaded.
+
+## Produced cut (Stage 8, 2026-12-15)
+
+`docs/submission-video.mp4` — 53s, 1280x800 h264, silent with burned-in
+captions (no narration/audio track). Real Chrome CDP screencast of one
+continuous Mira fetch-quest chain (spawn -> dock -> accept -> 3 pearls ->
+finish +10 -> free sail), framed by title/end cards. This is the trailer
+cut of the structure above, not the full ~4:30 narrated walkthrough:
+tour/controls/build segments were not recorded (honest partial, see
+`stage8-evidence.md`). Every claim shown is real gameplay of the
+submitted build; no mocked footage.

@@ -52,6 +52,9 @@ kept current as the build progresses:
 | Band Reviewer seat (OpenCode / NVIDIA Nemotron) | independent verification: playable-build checks, browser smokes |
 | Band Hermes seat (local Hermes Agent / NVIDIA Mistral) | advisory: dependency/tooling update decisions (non-critical) |
 | Band Watcher seat (OpenCode / NVIDIA Nemotron) | seat model/quota health monitoring |
+| Band Coder seat, parallel session (OpenCode) | Stages 2–6 implementation; Stage 7 segmented browser playtest and fixes (escort stuck guard, touch-path audio resume, wind-floor balance), Stage 7 evidence + playtest log (commit `c0dfd49`) |
+| Band Coder seat, continuation session (OpenCode / Muse Ember 1.1 Free) | Stage 7 browser-drive harness iterations and pointer-path audio spy (`docs/stage7-smoke.js`), README completion (`b32c1b2`); Stage 8 submission pack: `gh-pages` site branch, PDF presentation, captioned trailer video, submission checklist + form-fields draft |
+| Band Reviewer seat (OpenCode / NVIDIA Nemotron) | Stage 7 independent verdict: accept @ `b32c1b2` (clean-archive S1–S7 rerun, real-Chrome chain, touch journey, perf/soak; task #23) |
 
 All gameplay code, art (drawn in code) and audio (synthesized in code) are
 original to this repository. No credentials or key material are committed;
@@ -59,11 +62,11 @@ use environment variables for any local tooling.
 
 ## Submission checklist (Ultimate AI Game Hackathon)
 
-- [ ] Playable build (web link via GitHub Pages or download) playable for free
-- [ ] This README: run instructions + AI-use disclosure (above)
-- [ ] Public GitHub repository (this repo)
-- [ ] Video ≤ 5 min: trailer/gameplay + short build walkthrough
-- [ ] PDF presentation for the submission form
-- [ ] Team name / project description for the form
+- [ ] Playable build (web link via GitHub Pages or download) playable for free — `gh-pages` branch ready; enable Pages in repo settings (see `docs/submission-checklist.md`)
+- [x] This README: run instructions + AI-use disclosure (above)
+- [x] Public GitHub repository (this repo)
+- [x] Video ≤ 5 min: `docs/submission-video.mp4` (53s captioned trailer)
+- [x] PDF presentation for the submission form: `docs/presentation.pdf`
+- [x] Team name / project description for the form: draft in `docs/submission-checklist.md`
 
 Deadline: **31 January 2027, 23:59 CET**.
