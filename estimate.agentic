@@ -1,0 +1,162 @@
+# 11 Friends Ocean - full-game estimate in Agentic DSL
+# Baseline 2026-12-15: Increment 1 prototype done (commit f20ed5b): sailing, wind, current,
+#   minimap/compass, touch controls, pause/mute, 1 friend (Mira), fetch quest, 3 islands.
+# Remaining vs GAME.md acceptance: 10 friends, 8 islands, 4 quest types, cargo, day cycle,
+#   weather gusts, full audio, save/win state, full playtest, submission pack.
+# TOTAL REMAINING: 25-40 hours (stage ests below sum to exactly 25h min / 40h max).
+# Calendar: 4-6 days at 6-8h/day, or 2-3 weeks at 2-3h/day. Deadline 2027-01-31 = 47 days left.
+# Minimum acceptance-only scope (no day cycle, simplified audio/escort): 15-25h.
+# Note: validator has no EFFORT field, so hours live in comments above each STAGE.
+# Note: EST ranges exclude idle/blocked time (quota, waiting on replies, video upload).
+
+TEAM eleven-friends-ocean
+WORKSPACE /goinfre/ihavauch/eleven-friends-ocean
+REPO /goinfre/ihavauch/eleven-friends-ocean
+CHECKS /goinfre/ihavauch/eleven-friends-ocean/docs
+
+ROLE visionary TITLE "Visionary" SEAT none SKILLS visionary,product-manager
+  OWNS problem framing, success metrics, stream-priority of features
+  INPUTS hackathon-brief,prompt
+  OUTPUTS brief,priorities
+END
+
+ROLE designer TITLE "Product Designer" SEAT none SKILLS product-designer
+  OWNS flows, island/friend presentation, HUD and dialogue states
+  INPUTS brief,GAME.md
+  OUTPUTS flow-notes,state-list
+END
+
+ROLE architect TITLE "Architect" SEAT none SKILLS architect
+  OWNS world model, quest/state contracts, performance budget
+  INPUTS brief,GAME.md
+  OUTPUTS design-notes,risk-list
+END
+
+ROLE planner TITLE "Planner (lead)" SEAT @42viri/planner SKILLS planner,product-manager
+  OWNS decomposition, sequencing, handoffs, freeze gates, final report and submission form fields
+  INPUTS task.md,GAME.md,README.md
+  OUTPUTS tasks,handoffs,report
+END
+
+ROLE coder TITLE "GameDev Client Engineer" SEAT @42viri/coder SKILLS game-client-engineer,gamedev-backend-engineer,frontend-engineer,qa-engineer
+  OWNS implementation in the repository root (web build), local smoke tests, commits
+  INPUTS GAME.md,handoffs
+  OUTPUTS commit,evidence,build
+END
+
+ROLE reviewer TITLE "Validator" SEAT @42viri/reviewer SKILLS validator,qa-engineer
+  OWNS independent playable-build verification from the exact commit
+  INPUTS commit,GAME.md,evidence
+  OUTPUTS verdict
+END
+
+ROLE watcher TITLE "Seat Watcher" SEAT @42viri/watcher SKILLS devops-engineer
+  OWNS seat model and quota health reports
+  INPUTS room,logs
+  OUTPUTS health-report
+END
+
+# STAGE 1 est: 3-4h - refactor single hardcoded friend/islands/questPearls into data-driven
+#   friends[] + islands[] + per-friend quest state machine; generic hearts HUD.
+STAGE 1 SPEC /goinfre/ihavauch/eleven-friends-ocean/GAME.md FOLDER .
+  BUILDER coder
+  VERIFIER reviewer
+  GATE verifier-accept
+  FREEZE .
+END
+
+# STAGE 2 est: 2-3h - complete world to 11 islands: positions, docks, landmark variants,
+#   pearl scatter avoiding all 11 islands, visited/charted markers on minimap.
+STAGE 2 SPEC /goinfre/ihavauch/eleven-friends-ocean/GAME.md FOLDER .
+  BUILDER coder
+  VERIFIER reviewer
+  GATE verifier-accept
+  FREEZE .
+END
+
+# STAGE 3 est: 3-4h - content for all 11 friends: names, personalities, greeting/active/done
+#   dialogue lines, parameterized code-drawn portraits (skin/hair/shirt/accessory).
+STAGE 3 SPEC /goinfre/ihavauch/eleven-friends-ocean/GAME.md FOLDER .
+  BUILDER coder
+  VERIFIER reviewer
+  GATE verifier-accept
+  FREEZE .
+END
+
+# STAGE 4 est: 6-9h - quest types beyond existing fetch: deliver (cargo hold slots + UI),
+#   race (time-trial rings + timer), escort (follow-NPC-boat, highest bug risk),
+#   explore (visit/chart points). Reuses Stage 1 state machine per friend.
+STAGE 4 SPEC /goinfre/ihavauch/eleven-friends-ocean/GAME.md FOLDER .
+  BUILDER coder
+  VERIFIER reviewer
+  GATE verifier-accept
+  FREEZE .
+END
+
+# STAGE 5 est: 3-6h - systems/polish from brief: day-cycle tint, weather gusts,
+#   localStorage save, 11/11 friendship win state, next-friend unlock order.
+STAGE 5 SPEC /goinfre/ihavauch/eleven-friends-ocean/GAME.md FOLDER .
+  BUILDER coder
+  VERIFIER reviewer
+  GATE verifier-accept
+  FREEZE .
+END
+
+# STAGE 6 est: 1-2h - audio completion (WebAudio only): filtered-noise wave loop,
+#   random seagull chirps, ukulele-ish pluck loop; jingles/mute already exist.
+STAGE 6 SPEC /goinfre/ihavauch/eleven-friends-ocean/GAME.md FOLDER .
+  BUILDER coder
+  VERIFIER reviewer
+  GATE verifier-accept
+  FREEZE .
+END
+
+# STAGE 7 est: 4-7h - full playtest and balance: all 11 quest chains start-to-finish,
+#   island spacing/sailing speeds, dock radii, console errors, 60fps smoke,
+#   desktop+mobile browsers, fix stale docs/submission-checklist.md.
+STAGE 7 SPEC /goinfre/ihavauch/eleven-friends-ocean/GAME.md FOLDER .
+  BUILDER coder
+  VERIFIER reviewer
+  GATE verifier-accept
+  FREEZE .
+END
+
+# STAGE 8 est: 3-5h - submission pack: GitHub Pages playable link, PDF presentation,
+#   record+edit <=5min video per docs/video-script.md, submission form fields, README AI table final.
+STAGE 8 SPEC /goinfre/ihavauch/eleven-friends-ocean/README.md FOLDER .
+  BUILDER coder
+  VERIFIER reviewer
+  GATE verifier-accept
+  FREEZE .
+END
+
+HANDOFF planner -> coder WITH spec,tasks
+HANDOFF coder -> planner WITH commit,evidence
+HANDOFF planner -> reviewer WITH commit,spec,evidence
+HANDOFF reviewer -> planner WITH verdict
+HANDOFF visionary -> planner WITH brief,priorities
+HANDOFF designer -> coder WITH flow-notes,state-list
+HANDOFF architect -> planner WITH design-notes,risk-list
+PARALLEL reviewer WHILE coder checks
+PARALLEL designer WHILE coder content
+FAILURE quota-hit -> report-evidence ROLE watcher
+FAILURE rejection -> return-to-builder ROLE planner
+FAILURE rights-risk -> remove-and-replace ROLE reviewer
+FAILURE escort-blocked -> replace-with-delivery-variant ROLE planner
+FAILURE scope-creep -> cut-to-acceptance-minimum ROLE planner
+
+SUBMIT playable-build PATH index.html DUE 2027-01-31 OWNER coder
+SUBMIT ai-use-readme PATH README.md DUE 2027-01-31 OWNER planner
+SUBMIT public-repo PATH https://github.com/c1p0LL1n0/11-Friends-Ocean DUE 2026-12-15 OWNER planner
+SUBMIT video PATH docs/video-script.md DUE 2027-01-31 OWNER planner
+SUBMIT presentation PATH docs/presentation.pdf DUE 2027-01-31 OWNER visionary
+SUBMIT estimate PATH estimate.agentic DUE 2026-12-15 OWNER planner
+
+# --- Communication protocol (appended 2026-12-15, operator correction via ocean-watcher) ---
+# PROTOCOL Agentic-DSL-internal-comms
+# RULE all intra-team and Band-API-facing messages = DSL lines only, no prose
+# FIRST-LINE one of: HANDOFF <from>-><to> WITH <csv> COMMIT <sha> | REPORT <role> STAGE <n> STATE <open|running|gate|frozen> COMMIT <sha> EVIDENCE <path> NEXT <token> | VERDICT <role> STAGE <n> <accept|reject> COMMIT <sha> | BLOCK <role> STAGE <n> REASON <token> NEED <artifact> | FAILURE <cond>-><action> ROLE <role>
+# REFS artifacts by path#section + commit sha only; never paste spec/code/log bodies; logs = path + exit + <=1 line summary
+# SIZE target <=30 lines per message; one message = one DSL block; dispatches cite spec sections, never restate them
+# HUMAN-SUMMARY planner only, short Russian summary after each gate; internal traffic stays DSL
+# EXEMPT code/docs committed in Git (normal code/docs); comms layer only
