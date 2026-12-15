@@ -69,6 +69,11 @@ Scope per DSL Stage 5 + planner SPEC lines on task #14.
   stub harness; real-browser persistence uses the same localStorage API.
 
 ## Constants summary (for QA † checks)
-Day period 120s (40s/phase, interpolated); gust cycle 25s/6s, swing ±0.9 rad,
-factor boost x1.25 max; save key `eleven-friends-ocean.save.v1` version 1;
-cargo capacity 2 (Stage 4); unlock = friends[] predecessor-done chain.
+Day period 120s (40s/phase, interpolated; cycle restarts at dawn on load —
+game time is not saved); gust cycle 25s/6s, swing ±0.9 rad, factor boost
+x1.25 max, deterministic time-based (no RNG); save key
+`eleven-friends-ocean.save.v1` version 1, triggers = every quest transition,
+chart visit, pearl pickup, `beforeunload`; cargo capacity 2 (Stage 4;
+crafted-save capacity child phase in stage5-smoke proves 2/2 persistence
+across reload and slot freeing on delivery); unlock = friends[]
+predecessor-done chain.

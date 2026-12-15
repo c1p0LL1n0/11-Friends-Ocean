@@ -113,8 +113,16 @@ global.document = {
 global.requestAnimationFrame = cb => { rafCb = cb; };
 
 const STAGE5_PHASE = process.env.STAGE5_PHASE || 'main';
+const CAPACITY_SEED = JSON.stringify({ version: 1, pearls: 0, winShown: false, visited: [], friends: [
+  { id: 'mira', state: 'done', hearts: 1 },
+  { id: 'pell', state: 'done', hearts: 1 },
+  { id: 'lumen', state: 'active', hearts: 0, loaded: true, delivered: false },
+  { id: 'coralie', state: 'done', hearts: 1 },
+  { id: 'tamsin', state: 'active', hearts: 0, loaded: true, delivered: false }
+] });
 const seededRaw = STAGE5_PHASE === 'load' ? require('fs').readFileSync(process.env.STAGE5_SAVE, 'utf8')
-  : STAGE5_PHASE === 'corrupt' ? '{corrupt json!!' : null;
+  : STAGE5_PHASE === 'corrupt' ? '{corrupt json!!'
+  : STAGE5_PHASE === 'capacity' ? CAPACITY_SEED : null;
 const storeMem = new Map(seededRaw !== null ? [['eleven-friends-ocean.save.v1', seededRaw]] : []);
 global.localStorage = {
   getItem: k => (storeMem.has(k) ? storeMem.get(k) : null),
@@ -365,7 +373,7 @@ resetRecords();
 stepFrames(1);
 const friendDots = miniCtx.arcs.filter(a => a.fill === '#ffb703' && a.r === 4);
 assert.strictEqual(friendDots.length, 11, 'minimap friend markers = 11, got ' + friendDots.length);
-assert.strictEqual(getEl('friendLabel').textContent, 'Mira', 'initial focused HUD Mira');
+if (STAGE5_PHASE !== 'capacity') assert.strictEqual(getEl('friendLabel').textContent, 'Mira', 'initial focused HUD Mira');
 console.log('PASS runtime: 11 minimap friend markers, initial HUD regression OK');
 
 if (STAGE5_PHASE === 'load') {
@@ -378,6 +386,26 @@ if (STAGE5_PHASE === 'load') {
   const charted = miniCtx.arcs.filter(a => a.fill === '#ffd166' && a.r === 3).length;
   assert.ok(charted >= 3, 'visited charted markers persisted: ' + charted);
   console.log('LOAD PHASE PASS pearls=' + saved.pearls + ' charted=' + charted);
+  process.exit(0);
+}
+if (STAGE5_PHASE === 'capacity') {
+  // Crafted save: Lumen + Tamsin both loaded (2/2). Opening Lumen (active)
+  // shows the full hold; delivering Lumen frees exactly one slot (Tamsin
+  // still aboard at 1/2); finishing Lumen awards exactly once.
+  sailToSafe(1500, 700, () => distTo(1500, 700) < 70, 'capacity north detour'); // avoid Wren dock dest radius en route
+  stepFrames(3);
+  openFriendDialogue(friendById.lumen);
+  assert.ok(cargoVisible() && cargoEl().textContent.includes('(2/2'), 'capacity save: cargo 2/2 on Lumen open: ' + cargoEl().textContent);
+  closeDialogueUI();
+  sailToPoint(friendById.lumen, friendById.marisol, 'capacity: deliver Lamp Oil');
+  assert.ok(mainCtx.texts.includes('Delivered: Lamp Oil'), 'capacity: Lumen delivered');
+  sailToSafe(900, 900, () => distTo(900, 900) < 70, 'capacity west detour'); // avoid Wren dest radius en route to Tamsin
+  stepFrames(3);
+  openFriendDialogue(friendById.tamsin);
+  assert.ok(cargoVisible() && cargoEl().textContent.includes('(1/2'), 'capacity: slot freed, Tamsin aboard 1/2: ' + cargoEl().textContent);
+  closeDialogueUI();
+  finishAtGiver(friendById.lumen);
+  console.log('CAPACITY PHASE PASS cargo persistence + slot free across reload');
   process.exit(0);
 }
 if (STAGE5_PHASE === 'corrupt') {
@@ -547,5 +575,7 @@ const outLoad = execFileSync(process.execPath, [__filename], { env: { ...process
 assert.ok(outLoad.includes('LOAD PHASE PASS'), 'load phase output: ' + outLoad.slice(-200));
 const outCorrupt = execFileSync(process.execPath, [__filename], { env: { ...process.env, STAGE5_PHASE: 'corrupt' }, encoding: 'utf8' });
 assert.ok(outCorrupt.includes('CORRUPT PHASE PASS'), 'corrupt phase output: ' + outCorrupt.slice(-200));
-console.log('PASS save round-trip load + corrupt reset (child phases)');
+const outCap = execFileSync(process.execPath, [__filename], { env: { ...process.env, STAGE5_PHASE: 'capacity' }, encoding: 'utf8' });
+assert.ok(outCap.includes('CAPACITY PHASE PASS'), 'capacity phase output: ' + outCap.slice(-200));
+console.log('PASS save round-trip load + corrupt reset + crafted capacity (child phases)');
 console.log('ALL STAGE5 SMOKE CHECKS PASSED');
