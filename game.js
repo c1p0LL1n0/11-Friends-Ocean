@@ -136,23 +136,23 @@
       hearts: 0,
       armed: true,
       quest: {
-        type: 'fetch',
-        itemName: 'Glowdrops',
-        itemSingular: 'Glowdrop',
-        totalWord: 'three',
+        type: 'deliver',
+        itemName: 'Lamp Oil',
+        itemSingular: 'Lamp Oil',
+        cargoName: 'Lamp Oil',
+        totalWord: 'one',
         rewardPearls: 12,
         rewardHearts: 1,
-        items: [
-          { x: 2479, y: 1420, taken: false, phase: 0 },
-          { x: 1831, y: 1646, taken: false, phase: 2 },
-          { x: 2398, y: 1730, taken: false, phase: 4 }
-        ]
+        destIslandId: 'lagoon',
+        destName: 'Lagoon Isle',
+        destRadius: 90,
+        items: []
       },
       lines: {
-        greeting: "Oh! A visitor — Lumen, keeper of this light. Storms scattered my {totalWord} spare {itemName} for the lamp, every one. Fetch them from the violet markers and keep my tower shining, Captain. Deal?",
-        accepted: "Splendid! One east, two south — follow the violet glow. Mind Rocky Cay's teeth on the way.",
-        active: "Still dim, Captain? {got} of {total} {itemName} found. The light and I are counting on you.",
-        ready: "All {totalWord} {itemName} accounted for! The tower will positively purr. Dock and finish, Captain!",
+        greeting: "Oh! A visitor — Lumen, keeper of this light. Marisol at Lagoon Isle needs fresh lamp oil, and my arms are full of tower. Carry this {itemName} to her dock — sail to the gold marker at Lagoon Isle. Deal?",
+        accepted: "Splendid! One crate of {itemName}, straight to Marisol's dock at Lagoon Isle. Mind Rocky Cay's teeth on the way out.",
+        active: "Lamp oil aboard, Captain — {got} of {total} deliveries made. Lagoon Isle, gold marker. The light thanks you.",
+        ready: "Lamp oil delivered — Marisol sends her thanks by gull. Come and finish, keeper's honour, Captain!",
         finished: "Brilliant — {rewardPearls} pearls, and a heart from the keeper. The light will remember you, Captain.",
         farewell: "{name} waves from the lighthouse door. 'Keep a light on for friends!'"
       }
@@ -204,22 +204,23 @@
       hearts: 0,
       armed: true,
       quest: {
-        type: 'fetch',
+        type: 'deliver',
         itemName: 'Sea Biscuits',
         itemSingular: 'Sea Biscuit',
-        totalWord: 'two',
+        cargoName: 'Sea Biscuits',
+        totalWord: 'one',
         rewardPearls: 9,
         rewardHearts: 1,
-        items: [
-          { x: 1509, y: 350, taken: false, phase: 0 },
-          { x: 861, y: 544, taken: false, phase: 2 }
-        ]
+        destIslandId: 'windsong',
+        destName: 'Windsong Isle',
+        destRadius: 90,
+        items: []
       },
       lines: {
-        greeting: "Hello, Captain! Tamsin — baker of Turtle Bay, and today, biscuit courier. My {totalWord} lucky {itemName} rolled off the pier cart into the bay. Fetch them from the violet markers and the turtles get their feast. Deal?",
-        accepted: "Lovely! One east, one west-south. Mind you don't nibble the cargo, Captain.",
-        active: "Biscuits found: {got} of {total}. The turtles ask after the rest — violet markers, Captain.",
-        ready: "Both {totalWord} {itemName} safe and sound! I can nearly hear the turtles applaud. Dockside, Captain.",
+        greeting: "Hello, Captain! Tamsin — baker of Turtle Bay. Wren at Windsong Isle has the sniffles and a rehearsal tonight: take these {itemName} to Wren's dock, gold marker, and mind you don't nibble the cargo. Deal?",
+        accepted: "Lovely! One crate, straight east to Windsong Isle. The turtles wave you off, Captain.",
+        active: "Biscuits aboard: {got} of {total} deliveries made. Windsong Isle, gold marker — no nibbling.",
+        ready: "Delivered and delicious, Wren says by chorus. Come and finish, Captain!",
         finished: "Crumb-perfect work — {rewardPearls} pearls and a baker's heart, Captain. Mind the turtles on your way out.",
         farewell: "{name} waves with a flour-dusted hand. 'Fair winds and full sails, Captain!'"
       }
@@ -237,23 +238,27 @@
       hearts: 0,
       armed: true,
       quest: {
-        type: 'fetch',
-        itemName: 'Wind Chimes',
-        itemSingular: 'Wind Chime',
-        totalWord: 'three',
+        type: 'race',
+        itemName: 'Ring Trial',
+        itemSingular: 'Ring',
+        totalWord: 'four',
         rewardPearls: 11,
         rewardHearts: 1,
-        items: [
-          { x: 1935, y: 1050, taken: false, phase: 0 },
-          { x: 1849, y: 1333, taken: false, phase: 2 },
-          { x: 1875, y: 900, taken: false, phase: 4 }
-        ]
+        rings: [
+          { x: 1945, y: 1171 },
+          { x: 1399, y: 1372 },
+          { x: 1059, y: 956 },
+          { x: 1807, y: 698 }
+        ],
+        ringRadius: 46,
+        timeLimit: 90,
+        items: []
       },
       lines: {
-        greeting: "Captain! Wren, of Windsong — you arrived on a good gust. My {totalWord} tuned {itemName} blew clean off the tower in last night's sing-song. Chase the violet markers and bring back the music. Deal?",
-        accepted: "Brilliant! East side, mostly — the wind hid them where it sings loudest. Sail!",
-        active: "Heard anything yet? {got} of {total} {itemName} found. Violet markers mean the next note, Captain.",
-        ready: "All {totalWord} {itemName}! Listen — the isle is already humming. Finish at my dock, Captain.",
+        greeting: "Captain! Wren, of Windsong — raceday! My chimes need a proper wind-trial: sail the violet rings in order around the isle, beat the clock, and bring the music back. Deal?",
+        accepted: "Brilliant! Follow the violet rings in order — the beacon marks the next one. Ninety seconds on my clock, Captain.",
+        active: "Rings: {got} of {total}. Next ring glows violet — chase it, Captain!",
+        ready: "All {totalWord} rings flown and the clock beaten! The isle hums your name. Finish at my dock, Captain!",
         finished: "Music restored, Captain — {rewardPearls} pearls and a tune in your honour. Sail on the wind!",
         farewell: "{name} waves from the tower. 'May the wind always know your name!'"
       }
@@ -271,22 +276,23 @@
       hearts: 0,
       armed: true,
       quest: {
-        type: 'fetch',
-        itemName: 'Jade Teacups',
+        type: 'deliver',
+        itemName: 'Jade Teacup',
         itemSingular: 'Jade Teacup',
-        totalWord: 'two',
+        cargoName: 'Jade Teacup',
+        totalWord: 'one',
         rewardPearls: 12,
         rewardHearts: 1,
-        items: [
-          { x: 959, y: 1650, taken: false, phase: 0 },
-          { x: 637, y: 1341, taken: false, phase: 2 }
-        ]
+        destIslandId: 'northlight',
+        destName: 'Northlight Cay',
+        destRadius: 90,
+        items: []
       },
       lines: {
-        greeting: "Captain! Rook — tea trader, formerly of other trades, all forgotten. My {totalWord} best {itemName} slipped their crate in the shallows. Recover them from the violet markers and there's a generous reward. Entirely legal, Captain. Deal?",
-        accepted: "Wonderful. East and north-west they floated. No questions at the dock, and none asked.",
-        active: "Cups counted: {got} of {total}. The rest are bobbing at violet markers, Captain. Tea waits for no one.",
-        ready: "Both {totalWord} {itemName}, intact! Rare, Captain. Dock and let's settle accounts — honestly.",
+        greeting: "Captain! Rook — tea trader. Elio at Northlight Cay commissioned a {itemName} for his aurora tea ceremony, very legal, very fragile. Carry it to his dock, gold marker. Deal?",
+        accepted: "Wonderful. Straight north-ish to Northlight Cay. No questions at either dock, and none asked.",
+        active: "Teacup aboard: {got} of {total} deliveries made. Northlight Cay, gold marker. Careful with the swell.",
+        ready: "Delivered intact — Elio sends a poem by gull. Dock and let's settle, Captain.",
         finished: "A pleasure doing honest business — {rewardPearls} pearls and a smuggler's handshake, Captain.",
         farewell: "{name} waves from the crate stack. 'Fair winds, Captain. Remember: tea, not trouble.'"
       }
@@ -304,23 +310,25 @@
       hearts: 0,
       armed: true,
       quest: {
-        type: 'fetch',
-        itemName: 'Lagoon Lilies',
-        itemSingular: 'Lagoon Lily',
+        type: 'explore',
+        itemName: 'Charting',
+        itemSingular: 'Waypoint',
         totalWord: 'three',
         rewardPearls: 10,
         rewardHearts: 1,
-        items: [
-          { x: 1392, y: 1341, taken: false, phase: 0 },
-          { x: 1690, y: 1509, taken: false, phase: 2 },
-          { x: 842, y: 1787, taken: false, phase: 4 }
-        ]
+        waypoints: [
+          { x: 888, y: 1757, taken: false },
+          { x: 1501, y: 1318, taken: false },
+          { x: 814, y: 1519, taken: false }
+        ],
+        visitRadius: 70,
+        items: []
       },
       lines: {
-        greeting: "Oh, hello Captain — Marisol, I ferry folks across the lagoon and sing to the lilies. My {totalWord} prize {itemName} drifted from my dock garden. Would you gather them at the violet markers? Deal?",
-        accepted: "Thank you, Captain. One near, two far — follow the violet bobbing and hum along.",
-        active: "Lilies home so far: {got} of {total}. The rest drift at violet markers, Captain.",
-        ready: "All {totalWord} {itemName}! The lagoon is in bloom again. Come and finish, Captain.",
+        greeting: "Oh, hello Captain — Marisol. The lagoon charts are missing three lovely spots I sing about. Sail to the violet markers, chart all three, and my ferry songs are yours. Deal?",
+        accepted: "Thank you, Captain. Any order you like — the lagoon keeps its secrets in threes. Violet markers, Captain.",
+        active: "Charted so far: {got} of {total} spots. The rest bob at violet markers.",
+        ready: "All three spots charted and sung! Come and finish, Captain.",
         finished: "You smell of rain and good deeds — {rewardPearls} pearls and a song is yours, Captain.",
         farewell: "{name} waves from the ferry. 'Calm crossing, Captain!'"
       }
@@ -338,22 +346,25 @@
       hearts: 0,
       armed: true,
       quest: {
-        type: 'fetch',
-        itemName: 'Feather Fans',
-        itemSingular: 'Feather Fan',
-        totalWord: 'two',
+        type: 'escort',
+        itemName: 'Escort',
+        itemSingular: 'Escort',
+        npcName: "Sedge's skiff",
+        totalWord: 'one',
         rewardPearls: 8,
         rewardHearts: 1,
-        items: [
-          { x: 2198, y: 1197, taken: false, phase: 0 },
-          { x: 2452, y: 682, taken: false, phase: 2 }
-        ]
+        destIslandId: 'lagoon',
+        destName: 'Lagoon Isle',
+        targetRadius: 70,
+        npcSpeed: 300,
+        trailSpacing: 14,
+        items: []
       },
       lines: {
-        greeting: "Captain! Sedge, of Seagull Rock — gull keeper, fan maker, joke teller. My {totalWord} finest {itemName} caught the wind and flew off, would you believe it? Fetch them from the violet markers. Deal?",
-        accepted: "Splendid! One south-east, one north. The gulls will supervise — loudly.",
-        active: "Feathers counted: {got} of {total}. Why did the gull cross the bay? To reach the violet markers, Captain.",
-        ready: "Both {totalWord} {itemName} recovered! The colony applauds — listen. Dock, Captain, dock.",
+        greeting: "Captain! Sedge, of Seagull Rock. My skiff needs escorting home to Lagoon Isle — gulls everywhere, wind like gossip. Lead the way and my little boat will follow your trail. Deal?",
+        accepted: "Splendid! Sail steady to Lagoon Isle's dock — my skiff {npcName} will trail behind you like a duckling. Gold marker, Captain!",
+        active: "Escorting: {npcName} follows your wake to Lagoon Isle. Stay close, Captain — {got} of {total} journey made.",
+        ready: "Home safe and sound, skiff and Sedge! Dock and finish, Captain — I've a fan to award you.",
         farewell: "{name} waves. 'Mine! Mine! — I mean, fair winds, Captain!'",
         finished: "Fine fanning weather ahead — {rewardPearls} pearls and Sedge's finest regards, Captain."
       }
@@ -371,23 +382,25 @@
       hearts: 0,
       armed: true,
       quest: {
-        type: 'fetch',
-        itemName: 'Orchid Seeds',
-        itemSingular: 'Orchid Seed',
+        type: 'explore',
+        itemName: 'Charting',
+        itemSingular: 'Waypoint',
         totalWord: 'three',
         rewardPearls: 12,
         rewardHearts: 1,
-        items: [
-          { x: 854, y: 954, taken: false, phase: 0 },
-          { x: 1202, y: 992, taken: false, phase: 2 },
-          { x: 1167, y: 1503, taken: false, phase: 4 }
-        ]
+        waypoints: [
+          { x: 755, y: 1428, taken: false },
+          { x: 836, y: 952, taken: false },
+          { x: 1441, y: 1426, taken: false }
+        ],
+        visitRadius: 70,
+        items: []
       },
       lines: {
-        greeting: "Captain. Vera — I study these ruins and their orchids. My {totalWord} rare {itemName} scattered when the old stones sang last night. Recover them from the violet markers and the archive will thank you. Deal?",
-        accepted: "Precisely. West, east and south-east — each one a small green sentence. Bring them home, Captain.",
-        active: "Catalogued so far: {got} of {total}. The remaining {itemName} wait at violet markers.",
-        ready: "All {totalWord} {itemName}, safe. The ruins approve, Captain — they rarely approve. Dock, please.",
+        greeting: "Captain. Vera. The ruins' southern chart hides three marked spots my orchids point to. Sail to the violet markers, chart all three, and the archive gains a page. Deal?",
+        accepted: "Precisely. Any order — west, north-east, east. Each marker is a small green sentence.",
+        active: "Catalogued: {got} of {total} spots. The remaining markers glow violet.",
+        ready: "All three spots charted. The stones approve, Captain. Dock, please.",
         finished: "Exquisite work — {rewardPearls} pearls and the archive's gratitude, Captain.",
         farewell: "{name} waves from the columns. 'Read the wind well, Captain.'"
       }
@@ -405,22 +418,26 @@
       hearts: 0,
       armed: true,
       quest: {
-        type: 'fetch',
-        itemName: 'Star Charts',
-        itemSingular: 'Star Chart',
-        totalWord: 'two',
+        type: 'race',
+        itemName: 'Ring Trial',
+        itemSingular: 'Ring',
+        totalWord: 'three',
         rewardPearls: 12,
         rewardHearts: 1,
-        items: [
-          { x: 679, y: 320, taken: false, phase: 0 },
-          { x: 623, y: 179, taken: false, phase: 2 }
-        ]
+        rings: [
+          { x: 702, y: 406 },
+          { x: 416, y: 632 },
+          { x: 739, y: 159 }
+        ],
+        ringRadius: 46,
+        timeLimit: 90,
+        items: []
       },
       lines: {
-        greeting: "Captain! Elio — I watch Northlight's auroras and chart the sky. My {totalWord} working {itemName} blew into the bay with last night's lights. Fetch them from the violet markers before the ink runs. Deal?",
-        accepted: "Marvellous! East and north-east they drifted. Mind the chill, Captain.",
-        active: "Charts found: {got} of {total}. The sky provides the rest at violet markers.",
-        ready: "Both {totalWord} {itemName} recovered! Tonight's sky is saved. Dock and finish, Captain.",
+        greeting: "Captain! Elio — aurora-watching provides the course: sail my violet rings in order round Northlight Cay, fast as the lights, and beat my clock. Deal?",
+        accepted: "Marvellous! The beacon marks the next ring. Ninety seconds, Captain — mind the chill.",
+        active: "Rings: {got} of {total}. The sky-marked ring glows violet — chase it!",
+        ready: "All {totalWord} rings flown before the lights faded! Dock and finish, Captain.",
         finished: "Written in the stars: {rewardPearls} pearls, and my heart among them, Captain.",
         farewell: "{name} waves under the aurora. 'Clear skies, Captain!'"
       }
@@ -489,6 +506,8 @@
     friendLabel: document.getElementById('friendLabel'),
     hearts: document.getElementById('friendHearts'),
     heartsText: document.getElementById('friendHeartsText'),
+    cargoRow: document.getElementById('cargoRow'),
+    timerRow: document.getElementById('timerRow'),
     quest: document.getElementById('questText'),
     hint: document.getElementById('hintText'),
     dialogue: document.getElementById('dialogue'),
@@ -513,41 +532,186 @@
     return friend.quest.items.length;
   }
 
+  // Cargo hold for deliver quests: at most CARGO_CAPACITY loaded crates.
+  var CARGO_CAPACITY = 2;
+
+  function cargoUsedCount() {
+    var n = 0;
+    for (var i = 0; i < friends.length; i++) {
+      if (friends[i].quest.type === 'deliver' && friends[i].quest.loaded) n++;
+    }
+    return n;
+  }
+
+  function friendByIslandId(id) {
+    for (var i = 0; i < friends.length; i++) {
+      if (friends[i].islandId === id) return friends[i];
+    }
+    return null;
+  }
+
+  // World point a deliver/escort quest heads to: the destination dock.
+  function destPoint(friend) {
+    var dest = friendByIslandId(friend.quest.destIslandId);
+    return dest ? { x: dest.x, y: dest.y } : null;
+  }
+
+  // Generic progress for HUD/fillText, by quest type.
+  function questProgress(friend) {
+    var q = friend.quest;
+    if (q.type === 'deliver') return { got: q.delivered ? 1 : 0, total: 1 };
+    if (q.type === 'race') return { got: q.raceIndex || 0, total: q.rings.length };
+    if (q.type === 'explore') {
+      var n = 0;
+      for (var i = 0; i < q.waypoints.length; i++) if (q.waypoints[i].taken) n++;
+      return { got: n, total: q.waypoints.length };
+    }
+    if (q.type === 'escort') return { got: q.arrived ? 1 : 0, total: 1 };
+    return { got: questGotCount(friend), total: questTotal(friend) };
+  }
+
   // Quest state machine transitions (per friend, forward-only, guarded):
-  // notMet --startQuest--> active --collectQuestItem (all)--> ready
+  // notMet --startQuest--> active --type progress complete--> ready
   // --completeQuest--> done. Each returns false as a no-op in a wrong state.
   function startQuest(friend) {
     if (friend.state !== 'notMet') return false;
+    var q = friend.quest;
+    if (q.type === 'deliver') {
+      if (cargoUsedCount() >= CARGO_CAPACITY) return false; // hold full: stays notMet
+      q.loaded = true;
+      q.delivered = false;
+    } else if (q.type === 'race') {
+      q.raceIndex = 0;
+      q.raceTime = 0;
+    } else if (q.type === 'escort') {
+      spawnEscort(friend);
+    }
     friend.state = 'active';
     return true;
   }
 
   function collectQuestItem(friend, item) {
-    if (friend.state !== 'active' || item.taken) return false;
+    if (friend.quest.type !== 'fetch' || friend.state !== 'active' || item.taken) return false;
     item.taken = true;
     if (questGotCount(friend) >= questTotal(friend)) friend.state = 'ready';
+    return true;
+  }
+
+  // Deliver: arriving at the destination with cargo frees the slot -> ready.
+  function deliverCargo(friend) {
+    var q = friend.quest;
+    if (q.type !== 'deliver' || friend.state !== 'active' || !q.loaded) return false;
+    q.loaded = false;
+    q.delivered = true;
+    friend.state = 'ready';
+    return true;
+  }
+
+  // Race: only the next ring counts; the last ring -> ready.
+  function advanceRaceRing(friend) {
+    var q = friend.quest;
+    if (q.type !== 'race' || friend.state !== 'active') return false;
+    var ring = q.rings[q.raceIndex || 0];
+    if (!ring) return false;
+    if (distTo(boat.x, boat.y, ring.x, ring.y) >= q.ringRadius) return false;
+    q.raceIndex++;
+    if (q.raceIndex >= q.rings.length) friend.state = 'ready';
+    return true;
+  }
+
+  // Explore: any-order waypoint visits; all visited -> ready.
+  function visitWaypoint(friend, wp) {
+    var q = friend.quest;
+    if (q.type !== 'explore' || friend.state !== 'active' || wp.taken) return false;
+    wp.taken = true;
+    if (questProgress(friend).got >= q.waypoints.length) friend.state = 'ready';
     return true;
   }
 
   function completeQuest(friend) {
     if (friend.state !== 'ready') return false;
     friend.state = 'done';
+    if (friend.quest.type === 'escort') {
+      friend.quest.npc = null;
+      friend.quest.trail = [];
+    }
     friend.hearts += friend.quest.rewardHearts;
     pearlCount += friend.quest.rewardPearls;
     return true;
   }
 
+  /* Escort: an NPC boat trails the player's breadcrumb path to the target.
+   * Breadcrumbs are player positions in open water, so the NPC's route is
+   * exactly the sailed route (no corner-cutting through shores). */
+  function spawnEscort(friend) {
+    var q = friend.quest;
+    q.npc = { x: friend.x, y: friend.y, angle: 0, trailIndex: 0 };
+    q.trail = [{ x: boat.x, y: boat.y }];
+    q.target = destPoint(friend);
+    q.arrived = false;
+  }
+
+  function updateEscort(friend, dt) {
+    var q = friend.quest;
+    if (q.type !== 'escort' || !q.npc || friend.state !== 'active') return;
+    var last = q.trail[q.trail.length - 1];
+    if (!last || distTo(boat.x, boat.y, last.x, last.y) >= q.trailSpacing) {
+      q.trail.push({ x: boat.x, y: boat.y });
+    }
+    var npc = q.npc;
+    var guard = 0;
+    while (npc.trailIndex < q.trail.length - 1 &&
+           distTo(npc.x, npc.y, q.trail[npc.trailIndex].x, q.trail[npc.trailIndex].y) < 10 && guard++ < 100) {
+      npc.trailIndex++;
+    }
+    var tp = q.trail[npc.trailIndex];
+    if (tp) {
+      var dx = tp.x - npc.x, dy = tp.y - npc.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d > 0.5) {
+        var step = Math.min(d, q.npcSpeed * dt);
+        npc.x += (dx / d) * step;
+        npc.y += (dy / d) * step;
+        npc.angle = Math.atan2(dy, dx);
+      }
+    }
+    // Shore push-out, same ellipse response as the player boat.
+    for (var i = 0; i < islands.length; i++) {
+      var isl = islands[i];
+      var ndx = npc.x - isl.x, ndy = npc.y - isl.y;
+      var nrm = (ndx / isl.rx) * (ndx / isl.rx) + (ndy / isl.ry) * (ndy / isl.ry);
+      if (nrm < DIFF && nrm > 0.0001) {
+        var f = Math.sqrt(DIFF / nrm);
+        npc.x = isl.x + ndx * f;
+        npc.y = isl.y + ndy * f;
+      }
+    }
+    if (q.target &&
+        distTo(boat.x, boat.y, q.target.x, q.target.y) <= q.targetRadius &&
+        distTo(npc.x, npc.y, q.target.x, q.target.y) <= q.targetRadius) {
+      q.arrived = true;
+      friend.state = 'ready';
+      addFloater(q.target.x, q.target.y - 44, 'Escort arrived!', '#7bf1a8');
+      updateHUD();
+    }
+  }
+
   // Fill {placeholder}s in a friend's dialogue template from their own data.
   function fillText(template, friend) {
+    var prog = questProgress(friend);
     var values = {
       '{name}': friend.name,
       '{itemName}': friend.quest.itemName,
       '{itemSingular}': friend.quest.itemSingular,
-      '{got}': questGotCount(friend),
-      '{total}': questTotal(friend),
+      '{got}': prog.got,
+      '{total}': prog.total,
       '{totalWord}': friend.quest.totalWord,
       '{rewardPearls}': friend.quest.rewardPearls,
-      '{rewardHearts}': friend.quest.rewardHearts
+      '{rewardHearts}': friend.quest.rewardHearts,
+      '{destName}': friend.quest.destName || '',
+      '{cargoName}': friend.quest.cargoName || friend.quest.itemName,
+      '{npcName}': friend.quest.npcName || '',
+      '{timeLimit}': friend.quest.timeLimit || ''
     };
     var out = template;
     for (var key in values) {
@@ -586,14 +750,41 @@
     if (el.heartsText) {
       el.heartsText.textContent = friend.name + ' hearts: ' + friend.hearts + ' of 3';
     }
+    var prog2 = questProgress(friend);
     if (friend.state === 'notMet') {
       el.quest.textContent = "Sail to " + friend.name + "'s dock (gold marker) to meet your first friend.";
     } else if (friend.state === 'active') {
-      el.quest.textContent = 'Quest: collect ' + friend.quest.itemName + ' ' + questGotCount(friend) + '/' + questTotal(friend) + ' — follow the violet markers.';
+      if (friend.quest.type === 'deliver') {
+        el.quest.textContent = 'Quest: deliver ' + (friend.quest.cargoName || friend.quest.itemName) + ' to ' + friend.quest.destName + ' — cargo ' + cargoUsedCount() + '/' + CARGO_CAPACITY + ' slots.';
+      } else if (friend.quest.type === 'race') {
+        el.quest.textContent = 'Quest: race rings ' + prog2.got + '/' + prog2.total + ' — follow the next violet ring.';
+      } else if (friend.quest.type === 'explore') {
+        el.quest.textContent = 'Quest: chart waypoints ' + prog2.got + '/' + prog2.total + ' — follow the violet markers.';
+      } else if (friend.quest.type === 'escort') {
+        el.quest.textContent = 'Quest: escort ' + friend.quest.npcName + ' to ' + friend.quest.destName + ' — lead the way.';
+      } else {
+        el.quest.textContent = 'Quest: collect ' + friend.quest.itemName + ' ' + questGotCount(friend) + '/' + questTotal(friend) + ' — follow the violet markers.';
+      }
     } else if (friend.state === 'ready') {
       el.quest.textContent = 'Quest complete soon: return to ' + friend.name + ' at the dock.';
     } else {
       el.quest.textContent = friend.name + ' trusts you (+' + friend.quest.rewardHearts + (friend.quest.rewardHearts === 1 ? ' heart' : ' hearts') + '). Free sail: collect pearls, chart the isles!';
+    }
+    // Cargo/timer readouts follow the focused friend (hidden for other types/states).
+    if (el.cargoRow) {
+      var showCargo = friend.quest.type === 'deliver' && friend.state === 'active';
+      el.cargoRow.classList.toggle('hidden', !showCargo);
+      if (showCargo) {
+        el.cargoRow.textContent = 'Cargo: ' + (friend.quest.loaded ? (friend.quest.cargoName || friend.quest.itemName) : 'empty') +
+          ' (' + cargoUsedCount() + '/' + CARGO_CAPACITY + ' slots)';
+      }
+    }
+    if (el.timerRow) {
+      var showTimer = friend.quest.type === 'race' && friend.state === 'active';
+      el.timerRow.classList.toggle('hidden', !showTimer);
+      if (showTimer) {
+        el.timerRow.textContent = 'Race time: ' + (friend.quest.raceTime || 0).toFixed(1) + 's / ' + friend.quest.timeLimit + 's';
+      }
     }
   }
 
@@ -773,7 +964,10 @@
         {
           label: 'Accept quest', primary: true,
           action: function () {
-            if (!startQuest(friend)) return; // double-click/Enter guard
+            if (!startQuest(friend)) { // double-click/Enter guard; deliver may be hold-full
+              if (friend.state === 'notMet') addFloater(friend.x, friend.y - 44, 'Cargo hold full (' + CARGO_CAPACITY + '/' + CARGO_CAPACITY + ')', '#ffffff');
+              return;
+            }
             sndClick();
             updateHUD();
             showDialogue(friend, fillText(friend.lines.accepted, friend), [closeBtn]);
@@ -960,6 +1154,50 @@
           addFloater(qp.x, qp.y - 22, owner.quest.itemSingular + ' ' + questGotCount(owner) + '/' + questTotal(owner), '#e0aaff');
           updateHUD();
         }
+      }
+    }
+
+    // Non-fetch quest progress, per active friend (type-gated helpers above).
+    for (var ti = 0; ti < friends.length; ti++) {
+      var tf = friends[ti];
+      var tq = tf.quest;
+      if (tf.state !== 'active') continue;
+      if (tq.type === 'deliver' && tq.loaded) {
+        var dest = destPoint(tf);
+        if (dest && distTo(boat.x, boat.y, dest.x, dest.y) <= tq.destRadius && deliverCargo(tf)) {
+          sndQuestPearl();
+          addFloater(dest.x, dest.y - 30, 'Delivered: ' + (tq.cargoName || tq.itemName), '#ffd166');
+          updateHUD();
+        }
+      } else if (tq.type === 'race') {
+        tq.raceTime = (tq.raceTime || 0) + dt;
+        if (tq.raceTime >= tq.timeLimit) {
+          tq.raceIndex = 0;
+          tq.raceTime = 0;
+          addFloater(boat.x, boat.y - 30, 'Time! Race restarted', '#ffffff');
+          sndClick();
+          updateHUD();
+        } else if (advanceRaceRing(tf)) {
+          sndQuestPearl();
+          var rp = questProgress(tf);
+          addFloater(boat.x, boat.y - 26, 'Ring ' + rp.got + '/' + rp.total, '#e0aaff');
+          if (tf.state === 'ready') addFloater(boat.x, boat.y - 48, 'Finished! Return to ' + tf.name, '#ffd166');
+          updateHUD();
+        } else if (getFocusedFriend() === tf) {
+          updateHUD(); // tick the focused race timer readout
+        }
+      } else if (tq.type === 'explore') {
+        for (var wi = 0; wi < tq.waypoints.length; wi++) {
+          var wp = tq.waypoints[wi];
+          if (!wp.taken && distTo(boat.x, boat.y, wp.x, wp.y) <= tq.visitRadius && visitWaypoint(tf, wp)) {
+            sndQuestPearl();
+            var ep = questProgress(tf);
+            addFloater(wp.x, wp.y - 24, 'Waypoint ' + ep.got + '/' + ep.total, '#e0aaff');
+            updateHUD();
+          }
+        }
+      } else if (tq.type === 'escort') {
+        updateEscort(tf, dt);
       }
     }
 
@@ -1230,6 +1468,45 @@
     }
   }
 
+  function drawEscortNpc(friend) {
+    var npc = friend.quest.npc;
+    if (!npc) return;
+    ctx.save();
+    ctx.translate(npc.x, npc.y);
+    ctx.rotate(npc.angle);
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ellipse(2, 5, 24, 10); ctx.fill();
+    ctx.fillStyle = '#5d7a8a';
+    ctx.beginPath();
+    ctx.moveTo(-19, -8);
+    ctx.lineTo(13, -8);
+    ctx.quadraticCurveTo(23, 0, 13, 8);
+    ctx.lineTo(-19, 8);
+    ctx.quadraticCurveTo(-23, 0, -19, -8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#5d3d1a';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(-2, -24); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#d8cfc0';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-2, -23);
+    ctx.lineTo(-13, 3);
+    ctx.lineTo(-2, 3);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#7bf1a8';
+    ctx.beginPath();
+    ctx.moveTo(-2, -24);
+    ctx.lineTo(8, -21);
+    ctx.lineTo(-2, -18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawBoat() {
     ctx.save();
     ctx.translate(boat.x, boat.y);
@@ -1367,6 +1644,36 @@
       }
     }
 
+    // Non-fetch type markers (active quests only) + escort NPC boat.
+    for (var tm = 0; tm < friends.length; tm++) {
+      var mf2 = friends[tm];
+      var mq = mf2.quest;
+      if (mf2.state === 'active') {
+        if (mq.type === 'deliver' && mq.loaded) {
+          var mdest = destPoint(mf2);
+          if (mdest) drawBeacon(mdest.x, mdest.y - 20, '#ffd166');
+        } else if (mq.type === 'race') {
+          for (var ri = 0; ri < mq.rings.length; ri++) {
+            var ring = mq.rings[ri];
+            var passed = ri < (mq.raceIndex || 0);
+            ctx.strokeStyle = passed ? 'rgba(200,160,255,0.35)' : '#c77dff';
+            ctx.lineWidth = passed ? 2 : 3;
+            ctx.beginPath();
+            ctx.arc(ring.x, ring.y, mq.ringRadius, 0, Math.PI * 2);
+            ctx.stroke();
+            if (ri === (mq.raceIndex || 0)) drawBeacon(ring.x, ring.y - 10, '#c77dff');
+          }
+        } else if (mq.type === 'explore') {
+          for (var ei = 0; ei < mq.waypoints.length; ei++) {
+            if (!mq.waypoints[ei].taken) drawPearl(mq.waypoints[ei].x, mq.waypoints[ei].y, 10, ei * 2, true);
+          }
+        } else if (mq.type === 'escort' && mq.target) {
+          drawBeacon(mq.target.x, mq.target.y - 20, '#7bf1a8');
+        }
+      }
+      if (mq.type === 'escort' && mq.npc) drawEscortNpc(mf2);
+    }
+
     for (var fd2 = 0; fd2 < friends.length; fd2++) drawFriend(friends[fd2]);
     drawBoat();
 
@@ -1439,6 +1746,35 @@
           mctx.arc(mfriend.quest.items[q].x * sx, mfriend.quest.items[q].y * sy, 3.5, 0, Math.PI * 2);
           mctx.fill();
         }
+        var mq2 = mfriend.quest;
+        if (mq2.type === 'deliver' && mq2.loaded) {
+          var mdest2 = destPoint(mfriend);
+          if (mdest2) {
+            mctx.fillStyle = '#ffd166';
+            mctx.beginPath(); mctx.arc(mdest2.x * sx, mdest2.y * sy, 3.5, 0, Math.PI * 2); mctx.fill();
+          }
+        } else if (mq2.type === 'race' && mq2.rings[mq2.raceIndex || 0]) {
+          var nr = mq2.rings[mq2.raceIndex || 0];
+          mctx.fillStyle = '#e0aaff';
+          mctx.beginPath(); mctx.arc(nr.x * sx, nr.y * sy, 3.5, 0, Math.PI * 2); mctx.fill();
+        } else if (mq2.type === 'explore') {
+          mctx.fillStyle = '#e0aaff';
+          for (var ew = 0; ew < mq2.waypoints.length; ew++) {
+            if (mq2.waypoints[ew].taken) continue;
+            mctx.beginPath();
+            mctx.arc(mq2.waypoints[ew].x * sx, mq2.waypoints[ew].y * sy, 3.5, 0, Math.PI * 2);
+            mctx.fill();
+          }
+        } else if (mq2.type === 'escort' && mq2.target) {
+          mctx.fillStyle = '#7bf1a8';
+          mctx.beginPath(); mctx.arc(mq2.target.x * sx, mq2.target.y * sy, 3.5, 0, Math.PI * 2); mctx.fill();
+        }
+      }
+      if (mfriend.quest.type === 'escort' && mfriend.quest.npc) {
+        mctx.fillStyle = '#7bf1a8';
+        mctx.beginPath();
+        mctx.arc(mfriend.quest.npc.x * sx, mfriend.quest.npc.y * sy, 3, 0, Math.PI * 2);
+        mctx.fill();
       }
     }
     // boat

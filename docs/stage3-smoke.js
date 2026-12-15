@@ -208,11 +208,11 @@ for (const m of src.matchAll(friendRe)) {
   friendsParsed.push({ id: m[1], name: m[2], islandId: m[3], dx: +m[4], dy: +m[5] });
 }
 assert.strictEqual(friendsParsed.length, 11, 'friends count = 11, parsed ' + friendsParsed.length);
-const questRe = /itemName: '([^']+)',\s*itemSingular: '([^']+)',\s*totalWord: '([^']+)',\s*rewardPearls: (\d+),[\s\S]*?items: \[([\s\S]*?)\]/g;
+const questRe = /type: '([a-z]+)',\s*itemName: '([^']+)',\s*itemSingular: '([^']+)',\s*(?:cargoName: '[^']+',\s*)?(?:npcName: \"[^\"]+\",\s*)?totalWord: '([^']+)',\s*rewardPearls: (\d+),[\s\S]*?items: \[([\s\S]*?)\]/g;
 const questsParsed = [];
 for (const m of src.matchAll(questRe)) {
-  const items = [...m[5].matchAll(/\{ x: (\d+), y: (\d+), taken: false/g)].map(im => ({ x: +im[1], y: +im[2] }));
-  questsParsed.push({ itemName: m[1], itemSingular: m[2], totalWord: m[3], rewardPearls: +m[4], items });
+  const items = [...m[6].matchAll(/\{ x: (\d+), y: (\d+), taken: false/g)].map(im => ({ x: +im[1], y: +im[2] }));
+  questsParsed.push({ type: m[1], itemName: m[2], itemSingular: m[3], totalWord: m[4], rewardPearls: +m[5], items });
 }
 assert.strictEqual(questsParsed.length, 11, 'quest configs = 11, parsed ' + questsParsed.length);
 friendsParsed.forEach((f, i) => {
@@ -220,7 +220,7 @@ friendsParsed.forEach((f, i) => {
   assert.ok(isl, 'home island resolves for ' + f.id);
   f.x = isl.x + f.dx; f.y = isl.y + f.dy;
   f.quest = questsParsed[i];
-  assert.ok(f.quest.items.length >= 2 && f.quest.items.length <= 3, 'item count 2-3 for ' + f.id);
+  if (f.quest.type === 'fetch') assert.ok(f.quest.items.length >= 2 && f.quest.items.length <= 3, 'fetch item count 2-3 for ' + f.id);
   for (const isl2 of parsed) {
     const v = ((f.x - isl2.x) / isl2.rx) ** 2 + ((f.y - isl2.y) / isl2.ry) ** 2;
     assert.ok(v >= 1.4, 'dock clear of ' + isl2.id + ' for ' + f.id + ' v=' + v.toFixed(2));
@@ -301,6 +301,12 @@ while (remaining.length) {
   const q = f.quest;
   openFriendDialogue(f);
   assert.strictEqual(getEl('friendLabel').textContent, f.name, 'HUD label focuses ' + f.name + ' on open');
+  if (q.type !== 'fetch') {
+    assert.ok(getEl('dialogueText').textContent.length > 20 && !getEl('dialogueText').textContent.includes('{'), 'non-fetch greeting renders for ' + f.name);
+    closeDialogueUI();
+    console.log('PASS startable (non-fetch in Stage 4): ' + f.id + ' (' + q.type + ')');
+    continue;
+  }
   assert.strictEqual(getEl('friendHeartsText').textContent, f.name + ' hearts: 0 of 3', 'sr hearts focus ' + f.name);
   assert.ok(getEl('dialogueText').textContent.includes(q.itemName), 'greeting mentions items for ' + f.name);
   assert.strictEqual(getEl('dialoguePortrait').style['--portrait-skin'] !== undefined, true, 'portrait vars set for ' + f.name);
@@ -330,4 +336,4 @@ while (remaining.length) {
   console.log('PASS quest: ' + f.id + ' (' + f.name + ') complete +' + q.rewardPearls + ' pearls, hearts 1/3');
 }
 releaseAll();
-console.log('ALL STAGE3 SMOKE CHECKS PASSED (11/11 quests, total quest pearls +' + totalReward + ' plus any regular pearls picked en route)');
+console.log('ALL STAGE3 SMOKE CHECKS PASSED (fetch quests completed +' + totalReward + '; non-fetch friends startability-checked; full type drives in stage4-smoke)');
