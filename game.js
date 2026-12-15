@@ -2,8 +2,10 @@
 /*
  * 11 Friends Ocean — Increment 1 playable prototype.
  * Original code/art/sound, generated at runtime. No external assets.
- * Canvas 2D ocean world larger than the viewport, sailing physics,
- * one interactive friend (Mira) with a collect-and-return quest.
+ * Canvas 2D ocean world larger than the viewport, sailing physics.
+ * World content is data-driven: islands[] and friends[] below, each friend
+ * carrying its own portrait colours, dialogue lines and quest state machine
+ * (notMet -> active -> ready -> done), so more friends/isles are data-only.
  */
 
 (function () {
@@ -21,22 +23,52 @@
   var time = 0;
 
   /* ---------------- World data ---------------- */
+  // dockDir: direction from the isle centre to its dock end.
+  // landmark: 'cottage' | 'lighthouse' | 'rocks' (drawIsland switches on this).
   var islands = [
-    { name: "Mira's Isle", x: 700, y: 700, rx: 215, ry: 150, palms: [[-90, -40], [40, -70], [110, 30], [-30, 70]] },
-    { name: 'Palm Rest', x: 1950, y: 500, rx: 245, ry: 165, palms: [[-120, 20], [20, -80], [130, -10], [-40, 90]] },
-    { name: 'Rocky Cay', x: 2120, y: 1420, rx: 205, ry: 175, palms: [[-60, -60], [90, 50]] }
+    { name: "Mira's Isle", x: 700, y: 700, rx: 215, ry: 150, dockDir: { x: 1, y: 0.55 }, landmark: 'cottage', palms: [[-90, -40], [40, -70], [110, 30], [-30, 70]] },
+    { name: 'Palm Rest', x: 1950, y: 500, rx: 245, ry: 165, dockDir: { x: -0.8, y: 0.6 }, landmark: 'rocks', palms: [[-120, 20], [20, -80], [130, -10], [-40, 90]] },
+    { name: 'Rocky Cay', x: 2120, y: 1420, rx: 205, ry: 175, dockDir: { x: -0.6, y: -0.8 }, landmark: 'lighthouse', palms: [[-60, -60], [90, 50]] }
   ];
 
+  // One entry per friend. ids are stable save keys (Stage 5) — never rename.
+  // Dialogue lines are templates: {name}, {itemName},
+  // {itemSingular}, {got}, {total}, {totalWord}, {rewardPearls}, {rewardHearts}
+  // are filled from the friend's own data at runtime (see fillText).
   // Mira stands at the end of her dock, just offshore of island 1.
-  var friend = {
-    name: 'Mira',
-    x: islands[0].x + 235,
-    y: islands[0].y + 118,
-    state: 'notMet', // notMet -> active -> ready -> done
-    hearts: 0,
-    questGot: 0,
-    wave: true
-  };
+  var friends = [
+    {
+      id: 'mira',
+      name: 'Mira',
+      x: islands[0].x + 235,
+      y: islands[0].y + 118,
+      portrait: { skin: '#f2c79b', hair: '#7a4a21', shirt: '#14919b' },
+      state: 'notMet', // notMet -> active -> ready -> done
+      hearts: 0,
+      armed: true, // auto-open re-arms only after leaving this friend's dock radius
+      quest: {
+        type: 'fetch',
+        itemName: 'Moon Pearls',
+        itemSingular: 'Moon Pearl',
+        totalWord: 'three',
+        rewardPearls: 10,
+        rewardHearts: 1,
+        items: [
+          { x: 520, y: 430, taken: false, phase: 0 },
+          { x: 1180, y: 520, taken: false, phase: 2 },
+          { x: 1010, y: 1010, taken: false, phase: 4 }
+        ]
+      },
+      lines: {
+        greeting: "Ahoy, Captain! I'm {name} — I keep the dock on this isle. The warm current scattered my {totalWord} {itemName} around the bay. Sail to the violet markers, gather them, and bring the glow back home. Deal?",
+        accepted: "Wonderful! Follow the violet markers — they're bobbing near this isle. Collect all {totalWord} {itemName} and loop back to my dock.",
+        active: "Still hunting? You've found {got} of {total} {itemName}. Check your minimap — violet dots mark the rest.",
+        ready: "All {totalWord} {itemName}! Feel that glow? Captain, you sail like you were born to this archipelago.",
+        finished: "There — pearls for your hold and a heart from mine. The other isles will hear of you, Captain. Come back and tell me of your travels!",
+        farewell: "{name} waves from her dock. 'Fair winds, Captain! Ten more friends wait out there beyond this prototype…' — well, soon enough."
+      }
+    }
+  ];
 
   var boat = {
     x: 300, y: 760,
@@ -47,11 +79,6 @@
 
   var DIFF = 1.03; // shore collision ellipse factor
   var pearls = []; // regular collectible pearls (currency)
-  var questPearls = [
-    { x: 520, y: 430, taken: false, phase: 0 },
-    { x: 1180, y: 520, taken: false, phase: 2 },
-    { x: 1010, y: 1010, taken: false, phase: 4 }
-  ];
 
   function seeded(i) {
     var v = Math.sin(i * 127.1 + 311.7) * 43758.5453;
@@ -82,16 +109,20 @@
   var pearlCount = 0;
   var paused = false;
   var dialogueOpen = false;
-  var friendArmed = true; // re-arm only after leaving dock radius
+  var dialogueFriend = null; // friend the open dialogue belongs to
+  var focusedFriend = null; // most recently talked-to friend (HUD hearts row)
   var particles = [];
   var floaters = [];
 
   var el = {
     pearls: document.getElementById('pearlCount'),
+    friendLabel: document.getElementById('friendLabel'),
     hearts: document.getElementById('friendHearts'),
+    heartsText: document.getElementById('friendHeartsText'),
     quest: document.getElementById('questText'),
     hint: document.getElementById('hintText'),
     dialogue: document.getElementById('dialogue'),
+    dialoguePortrait: document.getElementById('dialoguePortrait'),
     dlgName: document.getElementById('dialogueName'),
     dlgText: document.getElementById('dialogueText'),
     dlgButtons: document.getElementById('dialogueButtons'),
@@ -99,19 +130,73 @@
     muteBtn: document.getElementById('muteBtn')
   };
 
+  // How many of a friend's fetch items have been collected so far.
+  function questGotCount(friend) {
+    var n = 0;
+    for (var i = 0; i < friend.quest.items.length; i++) {
+      if (friend.quest.items[i].taken) n++;
+    }
+    return n;
+  }
+
+  function questTotal(friend) {
+    return friend.quest.items.length;
+  }
+
+  // Fill {placeholder}s in a friend's dialogue template from their own data.
+  function fillText(template, friend) {
+    var values = {
+      '{name}': friend.name,
+      '{itemName}': friend.quest.itemName,
+      '{itemSingular}': friend.quest.itemSingular,
+      '{got}': questGotCount(friend),
+      '{total}': questTotal(friend),
+      '{totalWord}': friend.quest.totalWord,
+      '{rewardPearls}': friend.quest.rewardPearls,
+      '{rewardHearts}': friend.quest.rewardHearts
+    };
+    var out = template;
+    for (var key in values) {
+      if (Object.prototype.hasOwnProperty.call(values, key)) {
+        out = out.split(key).join(String(values[key]));
+      }
+    }
+    return out;
+  }
+
+  // The one friend whose hearts/quest the HUD shows: most recently talked
+  // to, else the first active/ready friend, else the first not-yet-met
+  // friend, else the first friend.
+  function getFocusedFriend() {
+    if (focusedFriend) return focusedFriend;
+    var i;
+    for (i = 0; i < friends.length; i++) {
+      if (friends[i].state === 'active' || friends[i].state === 'ready') return friends[i];
+    }
+    for (i = 0; i < friends.length; i++) {
+      if (friends[i].state === 'notMet') return friends[i];
+    }
+    return friends[0];
+  }
+
   function updateHUD() {
     el.pearls.textContent = String(pearlCount);
+    var friend = getFocusedFriend();
     var h = '';
     for (var i = 0; i < 3; i++) h += (i < friend.hearts ? '♥' : '♡');
     el.hearts.textContent = h;
+    if (el.friendLabel) el.friendLabel.textContent = friend.name;
+    if (el.heartsText) {
+      el.heartsText.textContent = friend.name + ' hearts: ' + friend.hearts + ' of 3';
+    }
     if (friend.state === 'notMet') {
-      el.quest.textContent = "Sail to Mira's dock (gold marker) to meet your first friend.";
+      el.quest.textContent = "Sail to " + friend.name + "'s dock (gold marker) to meet your first friend.";
     } else if (friend.state === 'active') {
-      el.quest.textContent = 'Quest: collect Moon Pearls ' + friend.questGot + '/3 — follow the violet markers.';
+      el.quest.textContent = 'Quest: collect ' + friend.quest.itemName + ' ' + questGotCount(friend) + '/' + questTotal(friend) + ' — follow the violet markers.';
     } else if (friend.state === 'ready') {
-      el.quest.textContent = 'Quest complete soon: return to Mira at the dock.';
+      el.quest.textContent = 'Quest complete soon: return to ' + friend.name + ' at the dock.';
     } else {
-      el.quest.textContent = 'Mira trusts you (+1 heart). Free sail: collect pearls, chart the isles!';
+      el.quest.textContent = friend.name + ' trusts you (+' + friend.quest.rewardHearts + (friend.quest.rewardHearts === 1 ? ' heart' : ' hearts') + '). Free sail: collect pearls, chart the isles!';
     }
   }
 
@@ -248,10 +333,17 @@
     }
   }
 
-  function showDialogue(text, buttons) {
+  function showDialogue(friend, text, buttons) {
     dialogueOpen = true;
+    dialogueFriend = friend;
+    focusedFriend = friend;
     el.dlgName.textContent = friend.name;
     el.dlgText.textContent = text;
+    if (el.dialoguePortrait) {
+      el.dialoguePortrait.style.setProperty('--portrait-skin', friend.portrait.skin);
+      el.dialoguePortrait.style.setProperty('--portrait-hair', friend.portrait.hair);
+      el.dialoguePortrait.style.setProperty('--portrait-shirt', friend.portrait.shirt);
+    }
     el.dlgButtons.innerHTML = '';
     buttons.forEach(function (b) {
       var btn = document.createElement('button');
@@ -269,71 +361,73 @@
   function closeDialogue() {
     dialogueOpen = false;
     el.dialogue.classList.add('hidden');
-    friendArmed = false; // must sail away before auto-reopening
+    if (dialogueFriend) dialogueFriend.armed = false; // must leave their radius to re-arm
+    dialogueFriend = null;
   }
 
   var closeBtn = { label: 'Close', action: closeDialogue };
 
-  function openDialogue() {
+  function openDialogue(friend) {
     ensureAudio();
+    focusedFriend = friend;
     if (friend.state === 'notMet') {
-      showDialogue(
-        "Ahoy, Captain! I'm Mira — I keep the dock on this isle. The warm current scattered my three Moon Pearls around the bay. Sail to the violet markers, gather them, and bring the glow back home. Deal?",
-        [
-          {
-            label: 'Accept quest', primary: true,
-            action: function () {
-              friend.state = 'active';
-              sndClick();
-              updateHUD();
-              showDialogue(
-                "Wonderful! Follow the violet markers — they're bobbing near this isle. Collect all three Moon Pearls and loop back to my dock.",
-                [closeBtn]
-              );
-            }
-          },
-          closeBtn
-        ]
-      );
+      showDialogue(friend, fillText(friend.lines.greeting, friend), [
+        {
+          label: 'Accept quest', primary: true,
+          action: function () {
+            if (friend.state !== 'notMet') return; // double-click/Enter guard
+            friend.state = 'active';
+            sndClick();
+            updateHUD();
+            showDialogue(friend, fillText(friend.lines.accepted, friend), [closeBtn]);
+          }
+        },
+        closeBtn
+      ]);
     } else if (friend.state === 'active') {
-      showDialogue(
-        "Still hunting? You've found " + friend.questGot + " of 3 Moon Pearls. Check your minimap — violet dots mark the rest.",
-        [closeBtn]
-      );
+      showDialogue(friend, fillText(friend.lines.active, friend), [closeBtn]);
     } else if (friend.state === 'ready') {
-      showDialogue(
-        'All three Moon Pearls! Feel that glow? Captain, you sail like you were born to this archipelago.',
-        [
-          {
-            label: 'Finish quest (+10 pearls)', primary: true,
-            action: function () {
-              friend.state = 'done';
-              friend.hearts = 1;
-              pearlCount += 10;
-              sndQuestDone();
-              burst(friend.x, friend.y - 30, '#ffd166', 22);
-              addFloater(friend.x, friend.y - 60, '+10 pearls · +1 heart', '#ffd166');
-              updateHUD();
-              showDialogue(
-                "There — pearls for your hold and a heart from mine. The other isles will hear of you, Captain. Come back and tell me of your travels!",
-                [closeBtn]
-              );
-            }
-          },
-          closeBtn
-        ]
-      );
+      showDialogue(friend, fillText(friend.lines.ready, friend), [
+        {
+          label: 'Finish quest (+' + friend.quest.rewardPearls + ' pearls)', primary: true,
+          action: function () {
+            if (friend.state !== 'ready') return; // double-click/Enter guard
+            friend.state = 'done';
+            friend.hearts += friend.quest.rewardHearts;
+            pearlCount += friend.quest.rewardPearls;
+            sndQuestDone();
+            burst(friend.x, friend.y - 30, '#ffd166', 22);
+            addFloater(
+              friend.x, friend.y - 60,
+              '+' + friend.quest.rewardPearls + ' pearls · +' + friend.quest.rewardHearts + (friend.quest.rewardHearts === 1 ? ' heart' : ' hearts'),
+              '#ffd166'
+            );
+            updateHUD();
+            showDialogue(friend, fillText(friend.lines.finished, friend), [closeBtn]);
+          }
+        },
+        closeBtn
+      ]);
     } else {
-      showDialogue(
-        "Mira waves from her dock. 'Fair winds, Captain! Ten more friends wait out there beyond this prototype…' — well, soon enough.",
-        [closeBtn]
-      );
+      showDialogue(friend, fillText(friend.lines.farewell, friend), [closeBtn]);
     }
+  }
+
+  // Nearest friend to the boat, or null when none is within maxDist.
+  function nearestFriend(maxDist) {
+    var best = null;
+    var bestDist = maxDist;
+    for (var i = 0; i < friends.length; i++) {
+      var d = distTo(boat.x, boat.y, friends[i].x, friends[i].y);
+      if (d < bestDist) { best = friends[i]; bestDist = d; }
+    }
+    return best;
   }
 
   function tryTalk() {
     if (dialogueOpen || paused) return;
-    if (distTo(boat.x, boat.y, friend.x, friend.y) < 190) openDialogue();
+    var friend = nearestFriend(190);
+    if (friend) openDialogue(friend);
   }
 
   /* ---------------- Physics ---------------- */
@@ -424,10 +518,15 @@
     if (boat.x > WORLD_W - 34) { boat.x = WORLD_W - 34; boat.vx = -Math.abs(boat.vx) * 0.4; }
     if (boat.y > WORLD_H - 34) { boat.y = WORLD_H - 34; boat.vy = -Math.abs(boat.vy) * 0.4; }
 
-    // Friend approach.
-    var fd = distTo(boat.x, boat.y, friend.x, friend.y);
-    if (fd > 170) friendArmed = true;
-    if (friendArmed && !dialogueOpen && fd < 118) openDialogue();
+    // Friend approach: each friend re-arms after the boat leaves their
+    // radius; only the nearest in-range friend auto-opens a dialogue.
+    for (var fa = 0; fa < friends.length; fa++) {
+      if (distTo(boat.x, boat.y, friends[fa].x, friends[fa].y) > 170) friends[fa].armed = true;
+    }
+    if (!dialogueOpen) {
+      var nearFriend = nearestFriend(118);
+      if (nearFriend && nearFriend.armed) openDialogue(nearFriend);
+    }
 
     // Regular pearls.
     for (var p = 0; p < pearls.length; p++) {
@@ -443,18 +542,19 @@
       }
     }
 
-    // Quest Moon Pearls.
-    if (friend.state === 'active') {
-      for (var q = 0; q < questPearls.length; q++) {
-        var qp = questPearls[q];
+    // Quest items, per friend: only an 'active' friend's items collect.
+    for (var fi = 0; fi < friends.length; fi++) {
+      var owner = friends[fi];
+      if (owner.state !== 'active') continue;
+      for (var q = 0; q < owner.quest.items.length; q++) {
+        var qp = owner.quest.items[q];
         if (qp.taken) continue;
         if (distTo(boat.x, boat.y, qp.x, qp.y) < boat.radius + 18) {
           qp.taken = true;
-          friend.questGot++;
           sndQuestPearl();
           burst(qp.x, qp.y, '#c77dff', 14);
-          addFloater(qp.x, qp.y - 22, 'Moon Pearl ' + friend.questGot + '/3', '#e0aaff');
-          if (friend.questGot >= 3) friend.state = 'ready';
+          addFloater(qp.x, qp.y - 22, owner.quest.itemSingular + ' ' + questGotCount(owner) + '/' + questTotal(owner), '#e0aaff');
+          if (questGotCount(owner) >= questTotal(owner)) owner.state = 'ready';
           updateHUD();
         }
       }
@@ -547,9 +647,8 @@
       ctx.lineTo(gx + 3, gy - 8);
       ctx.stroke();
     }
-    // dock toward south-east (toward open water / spawn side varies)
-    var dockDir = index === 0 ? { x: 1, y: 0.55 } : { x: -0.8, y: 0.6 };
-    if (index === 2) dockDir = { x: -0.6, y: -0.8 };
+    // dock toward open water, direction from this isle's data
+    var dockDir = isl.dockDir;
     var dl = Math.sqrt(dockDir.x * dockDir.x + dockDir.y * dockDir.y);
     var edgeX = isl.x + (dockDir.x / dl) * isl.rx * 0.82;
     var edgeY = isl.y + (dockDir.y / dl) * isl.ry * 0.82;
@@ -562,8 +661,8 @@
       drawPalm(isl.x + isl.palms[p][0], isl.y + isl.palms[p][1], 1, seeded(index * 9 + p) > 0.5 ? 1 : -1);
     }
 
-    if (index === 0) {
-      // Mira's cottage
+    if (isl.landmark === 'cottage') {
+      // cottage
       var cx = isl.x - 70, cy = isl.y - 55;
       ctx.fillStyle = '#fff3d6';
       ctx.fillRect(cx - 26, cy - 8, 52, 36);
@@ -576,7 +675,7 @@
       ctx.fill();
       ctx.fillStyle = '#0b5e7a';
       ctx.fillRect(cx - 7, cy + 8, 14, 20);
-    } else if (index === 2) {
+    } else if (isl.landmark === 'lighthouse') {
       // Little lighthouse stripes
       var lx = isl.x + 70, ly = isl.y - 60;
       ctx.fillStyle = '#ffffff';
@@ -615,7 +714,7 @@
     ctx.fill();
   }
 
-  function drawFriend() {
+  function drawFriend(friend) {
     var d = distTo(boat.x, boat.y, friend.x, friend.y);
     var near = d < 380;
     var waving = near && !dialogueOpen;
@@ -626,8 +725,8 @@
     // shadow
     ctx.fillStyle = 'rgba(0,0,0,0.18)';
     ellipse(0, 18, 16, 6); ctx.fill();
-    // body (teal shirt)
-    ctx.fillStyle = '#14919b';
+    // body (shirt colour from this friend's portrait data)
+    ctx.fillStyle = friend.portrait.shirt;
     ctx.beginPath();
     ctx.moveTo(-11, 16);
     ctx.lineTo(-9, -8);
@@ -636,10 +735,10 @@
     ctx.closePath();
     ctx.fill();
     // head
-    ctx.fillStyle = '#f2c79b';
+    ctx.fillStyle = friend.portrait.skin;
     ctx.beginPath(); ctx.arc(0, -20, 11, 0, Math.PI * 2); ctx.fill();
     // hair
-    ctx.fillStyle = '#7a4a21';
+    ctx.fillStyle = friend.portrait.hair;
     ctx.beginPath(); ctx.arc(0, -23, 11, Math.PI, Math.PI * 2); ctx.fill();
     ctx.fillRect(-11, -24, 4, 10);
     ctx.fillRect(7, -24, 4, 10);
@@ -651,7 +750,7 @@
     ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(0, -16, 5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
     // waving arm
-    ctx.strokeStyle = '#f2c79b';
+    ctx.strokeStyle = friend.portrait.skin;
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(10, -8);
@@ -803,18 +902,21 @@
     for (var p = 0; p < pearls.length; p++) {
       if (!pearls[p].taken) drawPearl(pearls[p].x, pearls[p].y, 8, pearls[p].phase, false);
     }
-    // quest pearls
-    for (var q = 0; q < questPearls.length; q++) {
-      var qp = questPearls[q];
-      if (qp.taken) continue;
-      drawPearl(qp.x, qp.y, 13, qp.phase, true);
-      if (friend.state === 'active') drawBeacon(qp.x, qp.y, '#c77dff');
-    }
-    if (friend.state === 'notMet' || friend.state === 'ready') {
-      drawBeacon(friend.x, friend.y - 20, '#ffb703');
+    // quest items + beacons, per friend
+    for (var ff = 0; ff < friends.length; ff++) {
+      var owner2 = friends[ff];
+      for (var q = 0; q < owner2.quest.items.length; q++) {
+        var qp = owner2.quest.items[q];
+        if (qp.taken) continue;
+        drawPearl(qp.x, qp.y, 13, qp.phase, true);
+        if (owner2.state === 'active') drawBeacon(qp.x, qp.y, '#c77dff');
+      }
+      if (owner2.state === 'notMet' || owner2.state === 'ready') {
+        drawBeacon(owner2.x, owner2.y - 20, '#ffb703');
+      }
     }
 
-    drawFriend();
+    for (var fd2 = 0; fd2 < friends.length; fd2++) drawFriend(friends[fd2]);
     drawBoat();
 
     // particles
@@ -864,17 +966,19 @@
       mctx.ellipse(isl.x * sx, isl.y * sy, isl.rx * sx * 0.78, isl.ry * sy * 0.72, 0, 0, Math.PI * 2);
       mctx.fill();
     }
-    // friend marker
-    mctx.fillStyle = '#ffb703';
-    mctx.beginPath(); mctx.arc(friend.x * sx, friend.y * sy, 4, 0, Math.PI * 2); mctx.fill();
-    // quest pearls
-    if (friend.state === 'active') {
-      mctx.fillStyle = '#e0aaff';
-      for (var q = 0; q < questPearls.length; q++) {
-        if (questPearls[q].taken) continue;
-        mctx.beginPath();
-        mctx.arc(questPearls[q].x * sx, questPearls[q].y * sy, 3.5, 0, Math.PI * 2);
-        mctx.fill();
+    // friend markers + active quest items, per friend
+    for (var mf = 0; mf < friends.length; mf++) {
+      var mfriend = friends[mf];
+      mctx.fillStyle = '#ffb703';
+      mctx.beginPath(); mctx.arc(mfriend.x * sx, mfriend.y * sy, 4, 0, Math.PI * 2); mctx.fill();
+      if (mfriend.state === 'active') {
+        mctx.fillStyle = '#e0aaff';
+        for (var q = 0; q < mfriend.quest.items.length; q++) {
+          if (mfriend.quest.items[q].taken) continue;
+          mctx.beginPath();
+          mctx.arc(mfriend.quest.items[q].x * sx, mfriend.quest.items[q].y * sy, 3.5, 0, Math.PI * 2);
+          mctx.fill();
+        }
       }
     }
     // boat
