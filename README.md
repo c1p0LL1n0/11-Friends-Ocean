@@ -8,7 +8,7 @@ Jan 31 2027). Inspired by the freedom of GTA-style open worlds; all code,
 art, names, text and sound are original works created for this project
 (no assets from any existing game).
 
-Design brief: [GAME.md](GAME.md)
+Design brief: [GAME.md](GAME.md) · Build task in Agentic DSL: [task.md](task.md)
 
 ## Play
 
