@@ -208,13 +208,16 @@
   }
 
   // The one friend whose hearts/quest the HUD shows: most recently talked
-  // to, else the first active/ready friend, else the first not-yet-met
-  // friend, else the first friend.
+  // to, else the first ready friend, else the first active friend, else the
+  // first not-yet-met friend, else the first friend.
   function getFocusedFriend() {
     if (focusedFriend) return focusedFriend;
     var i;
     for (i = 0; i < friends.length; i++) {
-      if (friends[i].state === 'active' || friends[i].state === 'ready') return friends[i];
+      if (friends[i].state === 'ready') return friends[i];
+    }
+    for (i = 0; i < friends.length; i++) {
+      if (friends[i].state === 'active') return friends[i];
     }
     for (i = 0; i < friends.length; i++) {
       if (friends[i].state === 'notMet') return friends[i];
