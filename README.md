@@ -62,7 +62,7 @@ use environment variables for any local tooling.
 
 ## Submission checklist (Ultimate AI Game Hackathon)
 
-- [ ] Playable build (web link via GitHub Pages or download) playable for free — `gh-pages` branch ready; enable Pages in repo settings (see `docs/submission-checklist.md`)
+- [x] Playable build (web link via GitHub Pages or download) playable for free — live at https://c1p0ll1n0.github.io/11-Friends-Ocean/ (see `docs/submission-checklist.md` item 2)
 - [x] This README: run instructions + AI-use disclosure (above)
 - [x] Public GitHub repository (this repo)
 - [x] Video ≤ 5 min: `docs/submission-video.mp4` (53s captioned trailer)

@@ -12,13 +12,13 @@ disclosure: [../README.md](../README.md)
 | # | Item | Status (2026-12-15) | Notes / next step |
 |---|------|----------------------|--------------------|
 | 1 | Playable build, free for judges (web link or download) | ✅ Done (Stage 7) | Complete game in repo root (`index.html`/`style.css`/`game.js`): 11 islands, 11 friends, 5 quest types, day cycle/gusts, save, win state, full WebAudio. Serves statically (`python3 -m http.server`, open `index.html`); relative paths only, no runtime downloads. Verified Stages 1-7. |
-| 2 | Playable-build link for the submission form | 🟡 Branch ready, enable pending | `gh-pages` branch pushed (`30d854f`, site files of `b32c1b2`): enable in repo Settings → Pages → Deploy from branch `gh-pages`. Intended URL: https://c1p0ll1n0.github.io/11-Friends-Ocean/ (API currently 404 = not yet enabled; no token/`gh` on the coder seat). Verify in a fresh browser after enabling. |
+| 2 | Playable-build link for the submission form | ✅ Done (2026-12-15) | Live: https://c1p0ll1n0.github.io/11-Friends-Ocean/ (HTTP 200; `gh-pages` site files match `main`). Operator deploy-test 2026-12-15, Chrome CDP: HUD quest OK; hold-W sail test boat x 236->583, speed 39; exceptions=0, console clean; 521 frames, p95=1.6ms. `gh-pages` re-synced from the current `main` site files (incl. title/HUD release wording, no "Prototype"). |
 | 3 | README: how to run + original-assets statement | ✅ Done (Stage 8) | Run instructions and originality statement in `README.md` updated to the complete game; controls/save/originality spot-checked against the final build. |
 | 4 | README: how AI was used (tools/models per task) | ✅ Done (Stage 8) | Disclosure table in `README.md` now carries Stage 7/8 session rows (parallel coder session, continuation coder session, reviewer verdict @b32c1b2); nothing listed that did not do the work. |
 | 5 | Public GitHub repository | ✅ Done | https://github.com/c1p0LL1n0/11-Friends-Ocean (branch `main`) |
 | 6 | Video, up to 5 minutes | ✅ File produced (Stage 8) | [submission-video.mp4](submission-video.mp4): 53s silent captioned trailer (real Chrome capture of a full Mira fetch-quest chain + title/end cards, 1280x800 h264). Script/structure in [video-script.md](video-script.md); production notes in [stage8-evidence.md](stage8-evidence.md). Host/upload at the form step. |
 | 7 | PDF presentation for the submission form | ✅ Done (Stage 8) | [presentation.pdf](presentation.pdf): 9 pages, ~114KB (fantasy/loop, world & 11 friends, mechanics, sailing/audio, architecture, Stage 7 evidence, how to play + AI use). Attach via the form. |
-| 8 | Submission form fields | 🟡 Draft prepared | Draft below; confirm exact form fields (and registered team name) at submit time. Playable link depends on item 2 enable; video host link depends on upload. |
+| 8 | Submission form fields | 🟡 Draft prepared | Draft below; confirm exact form fields (and registered team name) at submit time. Playable link ready (item 2); video host link depends on upload. |
 
 ## Submission form fields (draft, Stage 8)
 
@@ -26,7 +26,7 @@ disclosure: [../README.md](../README.md)
 - Project title: 11 Friends Ocean — make the impossible, a game of life
 - Short description: An open-world sailing adventure in your browser. Captain a sailboat between eleven islands, help eleven friends through fetch, deliver, race, explore and escort quests, earn pearls and hearts, and become the archipelago's most trusted captain.
 - Categories/tags (draft): game · browser · sailing adventure · open-world · single-player · keyboard + touch · no downloads · original art and synthesized audio
-- Playable link: https://c1p0ll1n0.github.io/11-Friends-Ocean/ (after Pages enable, item 2)
+- Playable link: https://c1p0ll1n0.github.io/11-Friends-Ocean/ (live, HTTP 200 — item 2)
 - Repository: https://github.com/c1p0LL1n0/11-Friends-Ocean
 - Video: `docs/submission-video.mp4` in this repo (host/upload link at form step)
 - PDF: `docs/presentation.pdf` in this repo (attach at form step)

@@ -56,3 +56,18 @@ Base: Stage 7 freeze `b32c1b2` (verifier-accepted, task #23) · Scope per estima
 - Video hosting/upload link and form submission itself: at submit step
   (deadline 2027-01-31); repo-local files are the artifacts of record here.
 - Stage 9 (post-submission visual upgrade) untouched, per planner freeze.
+
+## Post-freeze deploy fix (2026-12-15, operator deploy-test)
+
+- Live check: https://c1p0ll1n0.github.io/11-Friends-Ocean/ HTTP 200
+  (Pages enabled by owner; supersedes the pending notes above).
+  Chrome CDP: HUD quest OK; hold-W sail test boat x 236->583, speed 39;
+  exceptions=0, console clean; 521 frames, p95=1.6ms.
+- Cosmetic defect found live: `<title>` "Increment 1 prototype" and HUD
+  badge "Prototype 1" on the complete game. Fixed in `index.html` only
+  (release title wording; badge removed) — `game.js`/`style.css` untouched.
+- `docs/submission-checklist.md` item 2 marked Done with the deploy-test
+  evidence above; `README.md` submission mini-checklist ticked (the stale
+  Pages-pending wording flagged non-blocking at the Stage 8 verdict).
+- `gh-pages` site files re-synced from the fixed `main` tree and pushed
+  (see commit trail); live URL re-verified after the push.
