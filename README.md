@@ -23,16 +23,18 @@ then open `http://127.0.0.1:<port>/` in a browser (it serves `index.html`).
 No build step and no runtime downloads: everything the game loads comes from
 this repository (`index.html` + `style.css` + `game.js`, all relative paths).
 
-Current build is the Increment 1 playable prototype (`index.html`,
-`style.css`, `game.js`): sail a canvas ocean world (2600x1900, larger than
-the screen) with wind, current and gentle shore collision, meet the first
-friend Mira at her dock, collect her 3 Moon Pearls, return for +10 pearls
-and a friendship heart. Other isles are landmarks in this prototype; the
-remaining friends/quest chains are not in yet.
+Current build is the complete game (`index.html`, `style.css`, `game.js`):
+sail a canvas ocean world (2600x1900, larger than the screen) with wind,
+current and gentle shore collision across 11 islands. Help all 11 friends
+in unlock order — fetch, deliver, race, explore and escort quests earn
+pearls and friendship hearts; finishing every quest shows the win banner.
+Day-cycle tint, weather gusts, localStorage save and synthesized WebAudio
+(waves/gulls/plucks, **M** to mute) are included. See
+`docs/stage7-evidence.md` for the final playtest and balance evidence.
 
 Controls: **WASD / arrow keys** or on-screen touch buttons to sail
-(W/up throttle, S/down brake/reverse, A/D turn), **E** / Talk near Mira's
-dock, **P** or **Esc** pause/help, **M** mute. HUD shows speed, heading,
+(W/up throttle, S/down brake/reverse, A/D turn), **E** / Talk near a
+friend's dock, **P** or **Esc** pause/help, **M** mute. HUD shows speed, heading,
 wind arrow + speed and world position, plus a minimap and compass ribbon.
 Sail downwind (brown arrow on the compass) for a fuller sail; shores only
 slow you down.
