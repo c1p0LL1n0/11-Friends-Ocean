@@ -61,11 +61,10 @@
       id: 'mira',
       name: 'Mira',
       islandId: 'mira-isle',
-      personality: 'the dock-keeper of Mira\'s Isle and the captain\'s first friend',
       dockOffset: { dx: 235, dy: 118 }, // x/y derived from home isle below
       x: 0,
       y: 0,
-      portrait: { skin: '#f2c79b', hair: '#7a4a21', shirt: '#14919b', hairStyle: 'long', accessory: 'none' },
+      portrait: { skin: '#f2c79b', hair: '#7a4a21', shirt: '#14919b' },
       state: 'notMet', // notMet -> active -> ready -> done
       hearts: 0,
       armed: true, // auto-open re-arms only after leaving this friend's dock radius
@@ -166,7 +165,7 @@
       dockOffset: { dx: 241, dy: -84 },
       x: 0,
       y: 0,
-      portrait: { skin: '#8d5524', hair: '#1c1c1c', shirt: '#ff8fab', hairStyle: 'curly', accessory: 'flower', accessoryColor: '#ff5d8f' },
+      portrait: { skin: '#8d5524', hair: '#1c1c1c', shirt: '#ff8fab', hairStyle: 'curly', accessory: 'scarf', accessoryColor: '#ff5d8f' },
       state: 'notMet',
       hearts: 0,
       armed: true,
@@ -200,7 +199,7 @@
       dockOffset: { dx: 52, dy: 202 },
       x: 0,
       y: 0,
-      portrait: { skin: '#ffdbac', hair: '#b5522a', shirt: '#7bc96f', hairStyle: 'bun', accessory: 'sunhat', accessoryColor: '#ffe08a' },
+      portrait: { skin: '#ffdbac', hair: '#b5522a', shirt: '#7bc96f', hairStyle: 'bun', accessory: 'cap', accessoryColor: '#ffe08a' },
       state: 'notMet',
       hearts: 0,
       armed: true,
@@ -276,7 +275,7 @@
         itemName: 'Jade Teacups',
         itemSingular: 'Jade Teacup',
         totalWord: 'two',
-        rewardPearls: 14,
+        rewardPearls: 12,
         rewardHearts: 1,
         items: [
           { x: 959, y: 1650, taken: false, phase: 0 },
@@ -300,7 +299,7 @@
       dockOffset: { dx: -97, dy: -194 },
       x: 0,
       y: 0,
-      portrait: { skin: '#f1c27d', hair: '#5b3427', shirt: '#2ec4b6', hairStyle: 'ponytail', accessory: 'flower', accessoryColor: '#ffd6ff' },
+      portrait: { skin: '#f1c27d', hair: '#5b3427', shirt: '#2ec4b6', hairStyle: 'ponytail', accessory: 'scarf', accessoryColor: '#ffd6ff' },
       state: 'notMet',
       hearts: 0,
       armed: true,
@@ -367,7 +366,7 @@
       dockOffset: { dx: 180, dy: 151 },
       x: 0,
       y: 0,
-      portrait: { skin: '#8d5524', hair: '#2b2b2b', shirt: '#9b5de5', hairStyle: 'long', accessory: 'flower', accessoryColor: '#ff70a6' },
+      portrait: { skin: '#8d5524', hair: '#2b2b2b', shirt: '#9b5de5', hairStyle: 'long', accessory: 'scarf', accessoryColor: '#ff70a6' },
       state: 'notMet',
       hearts: 0,
       armed: true,
@@ -410,7 +409,7 @@
         itemName: 'Star Charts',
         itemSingular: 'Star Chart',
         totalWord: 'two',
-        rewardPearls: 13,
+        rewardPearls: 12,
         rewardHearts: 1,
         items: [
           { x: 679, y: 320, taken: false, phase: 0 },
@@ -1185,24 +1184,10 @@
       ctx.fillStyle = accColor;
       ctx.beginPath(); ctx.arc(0, -24, 12, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fill();
       ctx.fillRect(0, -26, 14, 3);
-    } else if (accessory === 'sunhat') {
-      ctx.fillStyle = accColor;
-      ellipse(0, -27, 19, 5); ctx.fill();
-      ctx.beginPath(); ctx.arc(0, -27, 9, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fill();
     } else if (accessory === 'scarf') {
       ctx.fillStyle = accColor;
       ctx.fillRect(-11, -28, 22, 6);
       ctx.fillRect(8, -24, 5, 12);
-    } else if (accessory === 'flower') {
-      ctx.fillStyle = accColor;
-      for (var pe = 0; pe < 5; pe++) {
-        var pa = (pe / 5) * Math.PI * 2;
-        ctx.beginPath();
-        ctx.arc(9 + Math.cos(pa) * 3.4, -28 + Math.sin(pa) * 3.4, 2.6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = '#ffd166';
-      ctx.beginPath(); ctx.arc(9, -28, 2, 0, Math.PI * 2); ctx.fill();
     } else if (accessory === 'glasses') {
       ctx.strokeStyle = '#26323a';
       ctx.lineWidth = 1.6;

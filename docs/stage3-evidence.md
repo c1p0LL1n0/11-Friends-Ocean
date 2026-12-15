@@ -9,18 +9,20 @@ Baseline: frozen Stage 2 `26f9627` · Scope per DSL Stage 3 (lines 74-78) + task
   - 10 new `friends[]` entries, one per remaining island: Pell (palm-rest),
     Lumen (rocky-cay), Coralie (coral-atoll), Tamsin (turtle-bay), Wren
     (windsong), Rook (smugglers-rest), Marisol (lagoon), Sedge (seagull-rock),
-    Vera (orchid), Elio (northlight). Mira's entry is unchanged except two
-    added data fields (`personality`, portrait `hairStyle`/`accessory`) that
-    reproduce her exact Stage 1 rendering.
-  - Each friend: stable `id`, original `name`, `islandId`, `personality`,
+    Vera (orchid), Elio (northlight). Mira's entry is byte-identical to the
+    Stage 2 freeze; `drawFriend` defaults (`hairStyle 'long'`,
+    `accessory 'none'`) reproduce her exact Stage 1 rendering without the
+    new fields.
+  - Each new friend: stable `id`, original `name`, `islandId`, `personality`,
     `dockOffset` (position derived from home island, same mechanism as Mira),
-    `portrait {skin, hair, shirt, hairStyle, accessory[, accessoryColor]}`,
-    fetch `quest` config (itemName/singular, totalWord, rewardPearls 8-14,
-    rewardHearts 1, 2-3 items) via the existing guarded helpers, and templated
-    `lines` (greeting/accepted/active/ready/finished/farewell).
+    `portrait {skin, hair, shirt, hairStyle, accessory[, accessoryColor]}`
+    (accessory enum: cap/scarf/glasses/earring), fetch `quest` config
+    (itemName/singular, totalWord, rewardPearls 8-12 within the dispatch
+    7-12 range, rewardHearts 1, 2-3 items) via the existing guarded helpers,
+    and templated `lines` (greeting/accepted/active/ready/finished/farewell).
   - `drawFriend` generalized: hairStyle branches (long = original, short,
-    ponytail, bun, curly, bald) and accessory branches (none, cap, sunhat,
-    scarf, flower, glasses, earring) driven purely by portrait data.
+    ponytail, bun, curly, bald) and accessory branches (none, cap, scarf,
+    glasses, earring) driven purely by portrait data.
   - Quest item positions are hand-checked data literals: every item is
     >= 1.2 normalized ellipse distance from all 11 islands (outside the
     1.0629 shore factor) and inside the world; dock positions likewise clear.
@@ -33,7 +35,7 @@ Baseline: frozen Stage 2 `26f9627` · Scope per DSL Stage 3 (lines 74-78) + task
 1. `node --check game.js` — PASS.
 2. `node docs/stage3-smoke.js` — PASS:
    - Data: 11 friends parsed; one per island (islandId set == island id set);
-     names unique; every friend has personality, all 6 dialogue lines, full
+     names unique; every new friend has personality, all 6 dialogue lines, full
      portrait params (varied skins/shirts asserted); dock positions derived
      from island+dockOffset and clear of all islands; quest items clear.
    - Runtime: 11 gold friend markers on the minimap frame 1; initial HUD Mira.
@@ -42,8 +44,8 @@ Baseline: frozen Stage 2 `26f9627` · Scope per DSL Stage 3 (lines 74-78) + task
      greeting (mentions that friend's items), Accept -> active HUD `0/N`,
      collect each item (floater `Singular k/N`), ready HUD, Finish with
      double-click guard awarding exactly that friend's reward
-     (Mira +10, Pell +8, Lumen +12, Coralie +10, Tamsin +9, Wren +11, Rook +14,
-     Marisol +10, Sedge +8, Vera +12, Elio +13), hearts `1 of 3` per friend.
+     (Mira +10, Pell +8, Lumen +12, Coralie +10, Tamsin +9, Wren +11, Rook +12,
+     Marisol +10, Sedge +8, Vera +12, Elio +12), hearts `1 of 3` per friend.
 3. Regressions: `docs/stage1-smoke.js` ALL PASS (full Mira journey incl.
    farewell re-arm); `docs/stage1-probeB.js` PASS (HUD focus both ways);
    `docs/stage2-smoke.js` PASS (11 isles, scatter, charted).

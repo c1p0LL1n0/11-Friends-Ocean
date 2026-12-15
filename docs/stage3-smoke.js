@@ -202,7 +202,7 @@ for (const [qx, qy] of [[520, 430], [1180, 520], [1010, 1010]]) {
 }
 
 // --- Parse friends[] data from the same source ---
-const friendRe = /\{\s*id: '([a-z-]+)',\s*name: '([^']+)',\s*islandId: '([a-z-]+)',\s*personality: '(?:[^'\\]|\\')*',\s*dockOffset: \{ dx: (-?\d+), dy: (-?\d+) \}/g;
+const friendRe = /\{\s*id: '([a-z-]+)',\s*name: '([^']+)',\s*islandId: '([a-z-]+)',\s*(?:personality: '(?:[^'\\]|\\')*',\s*)?dockOffset: \{ dx: (-?\d+), dy: (-?\d+) \}/g;
 const friendsParsed = [];
 for (const m of src.matchAll(friendRe)) {
   friendsParsed.push({ id: m[1], name: m[2], islandId: m[3], dx: +m[4], dy: +m[5] });
@@ -235,10 +235,20 @@ friendsParsed.forEach((f, i) => {
 });
 assert.strictEqual(new Set(friendsParsed.map(f => f.islandId)).size, 11, 'one friend per island');
 assert.strictEqual(new Set(friendsParsed.map(f => f.name)).size, 11, 'friend names unique');
+const portraitsLoose = [...src.matchAll(/portrait: \{ skin: '([^']+)', hair: '([^']+)', shirt: '([^']+)'/g)];
+assert.strictEqual(portraitsLoose.length, 11, 'portrait colours for all 11 friends (Mira frozen 3-field included), got ' + portraitsLoose.length);
 const portraits = [...src.matchAll(/portrait: \{ skin: '([^']+)', hair: '([^']+)', shirt: '([^']+)', hairStyle: '([^']+)', accessory: '([^']+)'/g)];
-assert.strictEqual(portraits.length, 11, 'portrait params for all 11 friends, got ' + portraits.length);
-assert.ok(new Set(portraits.map(m => m[3])).size >= 7, 'varied shirts');
-assert.ok(new Set(portraits.map(m => m[1])).size >= 4, 'varied skins');
+assert.strictEqual(portraits.length, 10, 'full portrait params (hairStyle+accessory) on the 10 new friends, got ' + portraits.length);
+assert.ok(new Set(portraitsLoose.map(m => m[3])).size >= 7, 'varied shirts');
+// Accessory kinds used by new friends: <=4 non-none kinds from the drawFriend enum.
+const ACC_ENUM = ['cap', 'scarf', 'glasses', 'earring'];
+const accUsed = new Set(portraits.map(m => m[5]));
+assert.ok([...accUsed].every(a => ACC_ENUM.includes(a)), 'accessory kinds within enum: ' + [...accUsed].join(','));
+assert.strictEqual((src.match(/personality:/g) || []).length, 10, 'personality on the 10 new friends (Mira entry frozen)');
+for (const qq of questsParsed) {
+  assert.ok(qq.rewardPearls >= 7 && qq.rewardPearls <= 12, 'rewardPearls in 7-12: ' + qq.rewardPearls);
+}
+assert.ok(new Set(portraitsLoose.map(m => m[1])).size >= 4, 'varied skins');
 for (const key of ['greeting', 'accepted', 'active', 'ready', 'finished', 'farewell']) {
   const n = (src.match(new RegExp('^        ' + key + ':', 'gm')) || []).length;
   assert.strictEqual(n, 11, 'dialogue lines.' + key + ' for all 11 friends, got ' + n);
