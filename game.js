@@ -25,11 +25,19 @@
   /* ---------------- World data ---------------- */
   // dockDir: direction from the isle centre to its dock end.
   // landmark: 'cottage' | 'lighthouse' | 'rocks' (drawIsland switches on this).
+  // ids are stable save keys (Stage 5) — never rename.
   var islands = [
-    { name: "Mira's Isle", x: 700, y: 700, rx: 215, ry: 150, dockDir: { x: 1, y: 0.55 }, landmark: 'cottage', palms: [[-90, -40], [40, -70], [110, 30], [-30, 70]] },
-    { name: 'Palm Rest', x: 1950, y: 500, rx: 245, ry: 165, dockDir: { x: -0.8, y: 0.6 }, landmark: 'rocks', palms: [[-120, 20], [20, -80], [130, -10], [-40, 90]] },
-    { name: 'Rocky Cay', x: 2120, y: 1420, rx: 205, ry: 175, dockDir: { x: -0.6, y: -0.8 }, landmark: 'lighthouse', palms: [[-60, -60], [90, 50]] }
+    { id: 'mira-isle', name: "Mira's Isle", x: 700, y: 700, rx: 215, ry: 150, dockDir: { x: 1, y: 0.55 }, landmark: 'cottage', palms: [[-90, -40], [40, -70], [110, 30], [-30, 70]] },
+    { id: 'palm-rest', name: 'Palm Rest', x: 1950, y: 500, rx: 245, ry: 165, dockDir: { x: -0.8, y: 0.6 }, landmark: 'rocks', palms: [[-120, 20], [20, -80], [130, -10], [-40, 90]] },
+    { id: 'rocky-cay', name: 'Rocky Cay', x: 2120, y: 1420, rx: 205, ry: 175, dockDir: { x: -0.6, y: -0.8 }, landmark: 'lighthouse', palms: [[-60, -60], [90, 50]] }
   ];
+
+  function islandById(id) {
+    for (var i = 0; i < islands.length; i++) {
+      if (islands[i].id === id) return islands[i];
+    }
+    return null;
+  }
 
   // One entry per friend. ids are stable save keys (Stage 5) — never rename.
   // Dialogue lines are templates: {name}, {itemName},
@@ -40,8 +48,10 @@
     {
       id: 'mira',
       name: 'Mira',
-      x: islands[0].x + 235,
-      y: islands[0].y + 118,
+      islandId: 'mira-isle',
+      dockOffset: { dx: 235, dy: 118 }, // x/y derived from home isle below
+      x: 0,
+      y: 0,
       portrait: { skin: '#f2c79b', hair: '#7a4a21', shirt: '#14919b' },
       state: 'notMet', // notMet -> active -> ready -> done
       hearts: 0,
@@ -69,6 +79,15 @@
       }
     }
   ];
+
+  // Derive each friend's dock position from their home isle + dock offset.
+  for (var di = 0; di < friends.length; di++) {
+    var homeIsle = islandById(friends[di].islandId);
+    if (homeIsle && friends[di].dockOffset) {
+      friends[di].x = homeIsle.x + friends[di].dockOffset.dx;
+      friends[di].y = homeIsle.y + friends[di].dockOffset.dy;
+    }
+  }
 
   var boat = {
     x: 300, y: 760,
@@ -141,6 +160,30 @@
 
   function questTotal(friend) {
     return friend.quest.items.length;
+  }
+
+  // Quest state machine transitions (per friend, forward-only, guarded):
+  // notMet --startQuest--> active --collectQuestItem (all)--> ready
+  // --completeQuest--> done. Each returns false as a no-op in a wrong state.
+  function startQuest(friend) {
+    if (friend.state !== 'notMet') return false;
+    friend.state = 'active';
+    return true;
+  }
+
+  function collectQuestItem(friend, item) {
+    if (friend.state !== 'active' || item.taken) return false;
+    item.taken = true;
+    if (questGotCount(friend) >= questTotal(friend)) friend.state = 'ready';
+    return true;
+  }
+
+  function completeQuest(friend) {
+    if (friend.state !== 'ready') return false;
+    friend.state = 'done';
+    friend.hearts += friend.quest.rewardHearts;
+    pearlCount += friend.quest.rewardPearls;
+    return true;
   }
 
   // Fill {placeholder}s in a friend's dialogue template from their own data.
@@ -375,8 +418,7 @@
         {
           label: 'Accept quest', primary: true,
           action: function () {
-            if (friend.state !== 'notMet') return; // double-click/Enter guard
-            friend.state = 'active';
+            if (!startQuest(friend)) return; // double-click/Enter guard
             sndClick();
             updateHUD();
             showDialogue(friend, fillText(friend.lines.accepted, friend), [closeBtn]);
@@ -391,10 +433,7 @@
         {
           label: 'Finish quest (+' + friend.quest.rewardPearls + ' pearls)', primary: true,
           action: function () {
-            if (friend.state !== 'ready') return; // double-click/Enter guard
-            friend.state = 'done';
-            friend.hearts += friend.quest.rewardHearts;
-            pearlCount += friend.quest.rewardPearls;
+            if (!completeQuest(friend)) return; // double-click/Enter guard
             sndQuestDone();
             burst(friend.x, friend.y - 30, '#ffd166', 22);
             addFloater(
@@ -549,12 +588,10 @@
       for (var q = 0; q < owner.quest.items.length; q++) {
         var qp = owner.quest.items[q];
         if (qp.taken) continue;
-        if (distTo(boat.x, boat.y, qp.x, qp.y) < boat.radius + 18) {
-          qp.taken = true;
+        if (distTo(boat.x, boat.y, qp.x, qp.y) < boat.radius + 18 && collectQuestItem(owner, qp)) {
           sndQuestPearl();
           burst(qp.x, qp.y, '#c77dff', 14);
           addFloater(qp.x, qp.y - 22, owner.quest.itemSingular + ' ' + questGotCount(owner) + '/' + questTotal(owner), '#e0aaff');
-          if (questGotCount(owner) >= questTotal(owner)) owner.state = 'ready';
           updateHUD();
         }
       }

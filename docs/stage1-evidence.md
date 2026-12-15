@@ -16,6 +16,10 @@ Checklist: `docs/stage1-qa-smoke-checklist.md` (QA, parallel) · Contracts: `doc
   help-overlay quest line genericized.
 - `style.css`: dialogue portrait uses `var(--portrait-skin/hair, <Mira defaults>)`; `.sr-only` helper.
 - `docs/stage1-smoke.js`: rerunnable headless playthrough harness (see below).
+- Follow-up hardening (same stage, superseding hash in handoff): stable `id`s on
+  islands/friends, friend `islandId` + `dockOffset` with position derived from the
+  home isle, and named guarded transitions `startQuest` / `collectQuestItem` /
+  `completeQuest` operating on a friend object. Smoke re-run after this change: PASS.
 
 ## Checks run by coder (2026-12-15, this machine)
 1. `node --check game.js` — PASS (syntax).
