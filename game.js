@@ -16,7 +16,7 @@
   var compass = document.getElementById('compass');
   var cctx = compass.getContext('2d');
   var ribbon = document.getElementById('ribbon');
-  var rctx = ribbon ? ribbon.getContext('2d') : null;
+  var rctx = ribbon && typeof ribbon.getContext === 'function' ? ribbon.getContext('2d') : null;
 
   var WORLD_W = 2600;
   var WORLD_H = 1900;
@@ -706,14 +706,22 @@
     var npc = q.npc;
     var guard = 0;
     while (npc.trailIndex < q.trail.length - 1 &&
-           distTo(npc.x, npc.y, q.trail[npc.trailIndex].x, q.trail[npc.trailIndex].y) < 10 && guard++ < 100) {
+           distTo(npc.x, npc.y, q.trail[npc.trailIndex].x, q.trail[npc.trailIndex].y) < 22 && guard++ < 100) {
       npc.trailIndex++;
     }
     var tp = q.trail[npc.trailIndex];
     if (tp) {
       var dx = tp.x - npc.x, dy = tp.y - npc.y;
       var d = Math.sqrt(dx * dx + dy * dy);
-      if (d > 0.5) {
+      // Stuck guard: a breadcrumb hugging the shore push-out boundary can
+      // sit just inside the NPC's own reachable radius; if the same point
+      // stays out of capture range for >3s, advance past it (still along
+      // the trail, never a teleport to the player or the target).
+      if (d >= 22) npc.holdTime = (npc.holdTime || 0) + dt; else npc.holdTime = 0;
+      if (npc.holdTime > 3) {
+        npc.trailIndex++;
+        npc.holdTime = 0;
+      } else if (d > 0.5) {
         var step = Math.min(d, q.npcSpeed * dt);
         npc.x += (dx / d) * step;
         npc.y += (dy / d) * step;
@@ -970,7 +978,17 @@
         audioCtx = null;
       }
     }
-    if (audioCtx) startLoops();
+    if (audioCtx) {
+      // Resume on any gesture path (keys, clicks, touch holds all call
+      // ensureAudio), not just the keydown handler.
+      if (audioCtx.state === 'suspended') {
+        try {
+          var resumed = audioCtx.resume();
+          if (resumed && resumed.catch) resumed.catch(function () {});
+        } catch (err) { /* still suspended: silent until a later gesture */ }
+      }
+      startLoops();
+    }
   }
 
   function startLoops() {
@@ -1315,7 +1333,7 @@
     var d = angle - windAngle();
     d = Math.atan2(Math.sin(d), Math.cos(d)); // 0 = dead run, +-PI = in irons
     var offWind = Math.PI - Math.abs(d);      // 0 = in irons, PI = dead run
-    var f = offWind < 0.35 ? 0.06 : Math.pow((1 - Math.cos(offWind)) / 2, 0.7);
+    var f = offWind < 0.35 ? 0.45 : 0.45 + 0.55 * Math.pow((1 - Math.cos(offWind)) / 2, 0.7);
     return f * (1 + 0.25 * gustStrength());
   }
 

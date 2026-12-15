@@ -161,7 +161,7 @@ const distTo = (x, y) => Math.hypot(x - boatPos.x, y - boatPos.y);
 // --- Initial state ---
 stepFrames(10);
 assert.strictEqual(getEl('friendLabel').textContent, 'Mira', 'focused friend label');
-assert.strictEqual(getEl('friendHearts').textContent, '♡♡♡', 'initial hearts');
+assert.strictEqual((getEl('friendHearts').innerHTML.match(/fill="#d6336c"/g) || []).length, 0, 'initial hearts filled=0 (svg)');
 assert.strictEqual(getEl('friendHeartsText').textContent, 'Mira hearts: 0 of 3', 'sr hearts text');
 assert.strictEqual(
   getEl('questText').textContent,
@@ -216,7 +216,7 @@ finishBtn.click(); // double-click must not double-award (state guard)
 console.log('PASS double-click Finish guard exercised');
 const pearlsAfter = Number(getEl('pearlCount').textContent);
 assert.strictEqual(pearlsAfter - pearlsBefore, 10, 'reward pearls delta');
-assert.strictEqual(getEl('friendHearts').textContent, '♥♡♡', 'hearts after finish');
+assert.strictEqual((getEl('friendHearts').innerHTML.match(/fill="#d6336c"/g) || []).length, 1, 'hearts after finish filled=1 (svg)');
 assert.strictEqual(getEl('friendHeartsText').textContent, 'Mira hearts: 1 of 3', 'sr hearts after finish');
 assert.strictEqual(getEl('questText').textContent, 'Mira trusts you (+1 heart). Free sail: collect pearls, chart the isles!', 'done quest line');
 assert.ok(getEl('dialogueText').textContent.startsWith('There — pearls for your hold'), 'finished line');
