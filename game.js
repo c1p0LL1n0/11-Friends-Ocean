@@ -30,14 +30,14 @@
     { id: 'mira-isle', name: "Mira's Isle", x: 700, y: 700, rx: 215, ry: 150, dockDir: { x: 1, y: 0.55 }, landmark: 'cottage', palms: [[-90, -40], [40, -70], [110, 30], [-30, 70]] },
     { id: 'palm-rest', name: 'Palm Rest', x: 1950, y: 500, rx: 245, ry: 165, dockDir: { x: -0.8, y: 0.6 }, landmark: 'rocks', palms: [[-120, 20], [20, -80], [130, -10], [-40, 90]] },
     { id: 'rocky-cay', name: 'Rocky Cay', x: 2120, y: 1420, rx: 205, ry: 175, dockDir: { x: -0.6, y: -0.8 }, landmark: 'lighthouse', palms: [[-60, -60], [90, 50]] },
-    { id: 'coral-atoll', name: 'Coral Atoll', x: 420, y: 1250, rx: 200, ry: 140, dockDir: { x: 0.9, y: -0.4 }, landmark: 'rocks', palms: [[-90, 20], [70, -40], [-10, 60]] },
-    { id: 'turtle-bay', name: 'Turtle Bay', x: 1150, y: 350, rx: 180, ry: 130, dockDir: { x: 0.2, y: 1 }, landmark: 'cottage', palms: [[-70, -30], [50, 40], [90, -10]] },
+    { id: 'coral-atoll', name: 'Coral Atoll', x: 420, y: 1250, rx: 205, ry: 150, dockDir: { x: 0.9, y: -0.4 }, landmark: 'rocks', palms: [[-90, 20], [70, -40], [-10, 60]] },
+    { id: 'turtle-bay', name: 'Turtle Bay', x: 1150, y: 350, rx: 205, ry: 150, dockDir: { x: 0.2, y: 1 }, landmark: 'cottage', palms: [[-70, -30], [50, 40], [90, -10]] },
     { id: 'windsong', name: 'Windsong Isle', x: 1550, y: 1050, rx: 220, ry: 160, dockDir: { x: -1, y: 0.25 }, landmark: 'lighthouse', palms: [[-100, 30], [30, -60], [110, 50]] },
-    { id: 'smugglers-rest', name: "Smuggler's Rest", x: 600, y: 1650, rx: 190, ry: 135, dockDir: { x: 0.85, y: -0.5 }, landmark: 'rocks', palms: [[-80, -20], [60, 30]] },
+    { id: 'smugglers-rest', name: "Smuggler's Rest", x: 600, y: 1650, rx: 205, ry: 150, dockDir: { x: 0.85, y: -0.5 }, landmark: 'rocks', palms: [[-80, -20], [60, 30]] },
     { id: 'lagoon', name: 'Lagoon Isle', x: 1350, y: 1650, rx: 230, ry: 150, dockDir: { x: -0.35, y: -1 }, landmark: 'cottage', palms: [[-110, 10], [0, -50], [100, 40], [-40, 60]] },
-    { id: 'seagull-rock', name: 'Seagull Rock', x: 2320, y: 920, rx: 170, ry: 140, dockDir: { x: -1, y: 0.3 }, landmark: 'rocks', palms: [[-50, -30], [60, 20]] },
-    { id: 'orchid', name: 'Orchid Isle', x: 1050, y: 1230, rx: 175, ry: 125, dockDir: { x: 0.7, y: 0.75 }, landmark: 'ruins', palms: [[-70, 20], [40, -40], [80, 30]] },
-    { id: 'northlight', name: 'Northlight Cay', x: 320, y: 320, rx: 185, ry: 135, dockDir: { x: 0.85, y: 0.55 }, landmark: 'lighthouse', palms: [[-60, -20], [50, 30]] }
+    { id: 'seagull-rock', name: 'Seagull Rock', x: 2300, y: 920, rx: 205, ry: 150, dockDir: { x: -1, y: 0.3 }, landmark: 'rocks', palms: [[-50, -30], [60, 20]] },
+    { id: 'orchid', name: 'Orchid Isle', x: 1050, y: 1230, rx: 205, ry: 150, dockDir: { x: 0.7, y: 0.75 }, landmark: 'ruins', palms: [[-70, 20], [40, -40], [80, 30]] },
+    { id: 'northlight', name: 'Northlight Cay', x: 320, y: 320, rx: 205, ry: 150, dockDir: { x: 0.85, y: 0.55 }, landmark: 'lighthouse', palms: [[-60, -20], [50, 30]] }
   ];
 
   // Runtime charting state: an isle is 'visited' once the boat sails near

@@ -15,6 +15,9 @@ Baseline: frozen Stage 1 `2d383d5` · Scope per DSL Stage 2 (lines 68-72) + task
     placed-indexed seeding retried the same rejected candidate forever and
     stalled at 2 regular pearls even on the 3-island baseline; now 18 pearls
     place in ~28 attempts, all clear of the 1.25x ellipse of every island.
+  - All 11 islands keep radii in the existing range (rx 205-245, ry 150-175);
+    spawn (300,760) is outside every island's chart radius, so no island is
+    visited at spawn (asserted in smoke: zero gold markers on frame 1).
   - Visited/charted: runtime `visited` per island, set on first near-shore
     approach (normalized ellipse distance < 1.5) with a `Charted: <name>` floater;
     minimap renders unvisited isles muted (alpha 0.45) and visited isles full

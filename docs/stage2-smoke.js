@@ -181,6 +181,7 @@ frozen.forEach(([id, name, x, y, rx, ry, lm], i) => {
 });
 // Bounds, pairwise spacing, quest items clear of every isle.
 for (const isl of parsed) {
+  assert.ok(isl.rx >= 205 && isl.rx <= 245 && isl.ry >= 150 && isl.ry <= 175, 'size in existing range ' + isl.id + ' ' + isl.rx + 'x' + isl.ry);
   assert.ok(isl.x - isl.rx * 1.25 >= 40 && isl.y - isl.ry * 1.25 >= 40 && isl.x + isl.rx * 1.25 <= 2600 - 40 && isl.y + isl.ry * 1.25 <= 1900 - 40, 'bounds ' + isl.id);
   assert.ok(isl.palms.trim().length > 0, 'palms present ' + isl.id);
 }
