@@ -60,7 +60,9 @@ Re-verification by coder: shipped smoke PASS; probe B replicated with a scratch
 data-only second friend (Testa, palm-rest, +7 reward, 2 items): on Testa auto-open
 HUD switches to Testa, sailing back to Mira switches HUD back on open — PASS.
 Same probe on pre-fix `ba9c3f4` code FAILS at the HUD-label assert (expected
-`Testa`, got `Mira`), confirming the probe catches the defect.
+`Testa`, got `Mira`), confirming the probe catches the defect. The probe is
+committed rerunnable as `docs/stage1-probeB.js` (`node docs/stage1-probeB.js`:
+PASS on the fix, exit 1 on `ba9c3f4`).
 
 ## Scope fence
 No new islands/friends/content, no new quest types, no save/day-cycle/audio work (Stages 2–6).
