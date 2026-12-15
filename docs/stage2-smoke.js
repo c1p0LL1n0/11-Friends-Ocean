@@ -147,6 +147,10 @@ function angleDiff(a, b) {
 function sailTo(tx, ty, stopWhen, maxFrames, label) {
   for (let i = 0; i < maxFrames; i++) {
     if (stopWhen()) { releaseAll(); return true; }
+    if (dialogueOpen()) {
+      const closeBtn = getEl('dialogueButtons').children.find(b => b.textContent === 'Close');
+      if (closeBtn) closeBtn.click(); // en-route friend dialogue: dismiss like a player
+    }
     assert(boatPos, 'boat position unknown');
     const desired = Math.atan2(ty - boatPos.y, tx - boatPos.x);
     const diff = angleDiff(boatPos.angle, desired);

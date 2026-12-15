@@ -61,10 +61,11 @@
       id: 'mira',
       name: 'Mira',
       islandId: 'mira-isle',
+      personality: 'the dock-keeper of Mira\'s Isle and the captain\'s first friend',
       dockOffset: { dx: 235, dy: 118 }, // x/y derived from home isle below
       x: 0,
       y: 0,
-      portrait: { skin: '#f2c79b', hair: '#7a4a21', shirt: '#14919b' },
+      portrait: { skin: '#f2c79b', hair: '#7a4a21', shirt: '#14919b', hairStyle: 'long', accessory: 'none' },
       state: 'notMet', // notMet -> active -> ready -> done
       hearts: 0,
       armed: true, // auto-open re-arms only after leaving this friend's dock radius
@@ -88,6 +89,341 @@
         ready: "All {totalWord} {itemName}! Feel that glow? Captain, you sail like you were born to this archipelago.",
         finished: "There — pearls for your hold and a heart from mine. The other isles will hear of you, Captain. Come back and tell me of your travels!",
         farewell: "{name} waves from her dock. 'Fair winds, Captain! Ten more friends wait out there beyond this prototype…' — well, soon enough."
+      }
+    },
+    {
+      id: 'pell',
+      name: 'Pell',
+      islandId: 'palm-rest',
+      personality: 'a patient retired fisher who measures the day in tides',
+      dockOffset: { dx: -248, dy: 134 },
+      x: 0,
+      y: 0,
+      portrait: { skin: '#c68642', hair: '#3b2f2f', shirt: '#e07a1f', hairStyle: 'short', accessory: 'cap', accessoryColor: '#0b5e7a' },
+      state: 'notMet',
+      hearts: 0,
+      armed: true,
+      quest: {
+        type: 'fetch',
+        itemName: 'Sun Shells',
+        itemSingular: 'Sun Shell',
+        totalWord: 'two',
+        rewardPearls: 8,
+        rewardHearts: 1,
+        items: [
+          { x: 2379, y: 500, taken: false, phase: 0 },
+          { x: 1605, y: 713, taken: false, phase: 2 }
+        ]
+      },
+      lines: {
+        greeting: "Ahoy, Captain! Pell here — Palm Rest fisher, retired. The tide buried my {totalWord} lucky {itemName} in the shallows and my knees aren't what they were. Sail the violet markers, gather them, and I'll make it worth your while. Deal?",
+        accepted: "Fine sailing, Captain! They bob near this isle — east and south-west in the glitter. Bring both {itemName} back to my dock.",
+        active: "Any shells yet? You've found {got} of {total} {itemName}. Check the minimap — violet dots, Captain.",
+        ready: "Both {totalWord} {itemName}! Feel that? Tide's turning kind today. Come and claim your reward.",
+        finished: "There you are — {rewardPearls} pearls for honest work, and Pell's thanks besides. Fair winds, Captain!",
+        farewell: "{name} waves from the dock. 'Mind the tide, Captain — it minds you.'"
+      }
+    },
+    {
+      id: 'lumen',
+      name: 'Lumen',
+      islandId: 'rocky-cay',
+      personality: 'a cheerful lighthouse keeper who talks to the light so it will not get lonely',
+      dockOffset: { dx: -158, dy: -189 },
+      x: 0,
+      y: 0,
+      portrait: { skin: '#f1c27d', hair: '#d9d9d9', shirt: '#33424a', hairStyle: 'bun', accessory: 'scarf', accessoryColor: '#d6495b' },
+      state: 'notMet',
+      hearts: 0,
+      armed: true,
+      quest: {
+        type: 'fetch',
+        itemName: 'Glowdrops',
+        itemSingular: 'Glowdrop',
+        totalWord: 'three',
+        rewardPearls: 12,
+        rewardHearts: 1,
+        items: [
+          { x: 2479, y: 1420, taken: false, phase: 0 },
+          { x: 1831, y: 1646, taken: false, phase: 2 },
+          { x: 2398, y: 1730, taken: false, phase: 4 }
+        ]
+      },
+      lines: {
+        greeting: "Oh! A visitor — Lumen, keeper of this light. Storms scattered my {totalWord} spare {itemName} for the lamp, every one. Fetch them from the violet markers and keep my tower shining, Captain. Deal?",
+        accepted: "Splendid! One east, two south — follow the violet glow. Mind Rocky Cay's teeth on the way.",
+        active: "Still dim, Captain? {got} of {total} {itemName} found. The light and I are counting on you.",
+        ready: "All {totalWord} {itemName} accounted for! The tower will positively purr. Dock and finish, Captain!",
+        finished: "Brilliant — {rewardPearls} pearls, and a heart from the keeper. The light will remember you, Captain.",
+        farewell: "{name} waves from the lighthouse door. 'Keep a light on for friends!'"
+      }
+    },
+    {
+      id: 'coralie',
+      name: 'Coralie',
+      islandId: 'coral-atoll',
+      personality: 'a coral gardener who talks to the polyps like neighbours',
+      dockOffset: { dx: 241, dy: -84 },
+      x: 0,
+      y: 0,
+      portrait: { skin: '#8d5524', hair: '#1c1c1c', shirt: '#ff8fab', hairStyle: 'curly', accessory: 'flower', accessoryColor: '#ff5d8f' },
+      state: 'notMet',
+      hearts: 0,
+      armed: true,
+      quest: {
+        type: 'fetch',
+        itemName: 'Coral Cuttings',
+        itemSingular: 'Coral Cutting',
+        totalWord: 'three',
+        rewardPearls: 10,
+        rewardHearts: 1,
+        items: [
+          { x: 779, y: 1250, taken: false, phase: 0 },
+          { x: 131, y: 1444, taken: false, phase: 2 },
+          { x: 457, y: 941, taken: false, phase: 4 }
+        ]
+      },
+      lines: {
+        greeting: "Welcome to Coral Atoll, Captain — Coralie, gardener of this reef. My prize {itemName} broke loose in the current, {totalWord} of them. Gather them at the violet markers before the parrotfish nibble, please. Deal?",
+        accepted: "Oh, thank you! North, west and east they drifted. Be gentle in the shallows, Captain.",
+        active: "How is the reef treating you? {got} of {total} {itemName} home. Violet markers, Captain — soft fins.",
+        ready: "All {totalWord} {itemName}! Look at them glow. Come to my dock, Captain, and claim your reward.",
+        finished: "Perfect cuttings, every one — {rewardPearls} pearls and the reef's thanks, Captain.",
+        farewell: "{name} waves from the reef edge. 'Grow gently, Captain!'"
+      }
+    },
+    {
+      id: 'tamsin',
+      name: 'Tamsin',
+      islandId: 'turtle-bay',
+      personality: 'a turtle-bay baker and enthusiastic amateur turtle-midwife',
+      dockOffset: { dx: 52, dy: 202 },
+      x: 0,
+      y: 0,
+      portrait: { skin: '#ffdbac', hair: '#b5522a', shirt: '#7bc96f', hairStyle: 'bun', accessory: 'sunhat', accessoryColor: '#ffe08a' },
+      state: 'notMet',
+      hearts: 0,
+      armed: true,
+      quest: {
+        type: 'fetch',
+        itemName: 'Sea Biscuits',
+        itemSingular: 'Sea Biscuit',
+        totalWord: 'two',
+        rewardPearls: 9,
+        rewardHearts: 1,
+        items: [
+          { x: 1509, y: 350, taken: false, phase: 0 },
+          { x: 861, y: 544, taken: false, phase: 2 }
+        ]
+      },
+      lines: {
+        greeting: "Hello, Captain! Tamsin — baker of Turtle Bay, and today, biscuit courier. My {totalWord} lucky {itemName} rolled off the pier cart into the bay. Fetch them from the violet markers and the turtles get their feast. Deal?",
+        accepted: "Lovely! One east, one west-south. Mind you don't nibble the cargo, Captain.",
+        active: "Biscuits found: {got} of {total}. The turtles ask after the rest — violet markers, Captain.",
+        ready: "Both {totalWord} {itemName} safe and sound! I can nearly hear the turtles applaud. Dockside, Captain.",
+        finished: "Crumb-perfect work — {rewardPearls} pearls and a baker's heart, Captain. Mind the turtles on your way out.",
+        farewell: "{name} waves with a flour-dusted hand. 'Fair winds and full sails, Captain!'"
+      }
+    },
+    {
+      id: 'wren',
+      name: 'Wren',
+      islandId: 'windsong',
+      personality: 'a wind musician who tunes chimes to the trade winds',
+      dockOffset: { dx: -273, dy: 53 },
+      x: 0,
+      y: 0,
+      portrait: { skin: '#f2c79b', hair: '#e8c547', shirt: '#5b8e7d', hairStyle: 'ponytail', accessory: 'earring' },
+      state: 'notMet',
+      hearts: 0,
+      armed: true,
+      quest: {
+        type: 'fetch',
+        itemName: 'Wind Chimes',
+        itemSingular: 'Wind Chime',
+        totalWord: 'three',
+        rewardPearls: 11,
+        rewardHearts: 1,
+        items: [
+          { x: 1935, y: 1050, taken: false, phase: 0 },
+          { x: 1849, y: 1333, taken: false, phase: 2 },
+          { x: 1875, y: 900, taken: false, phase: 4 }
+        ]
+      },
+      lines: {
+        greeting: "Captain! Wren, of Windsong — you arrived on a good gust. My {totalWord} tuned {itemName} blew clean off the tower in last night's sing-song. Chase the violet markers and bring back the music. Deal?",
+        accepted: "Brilliant! East side, mostly — the wind hid them where it sings loudest. Sail!",
+        active: "Heard anything yet? {got} of {total} {itemName} found. Violet markers mean the next note, Captain.",
+        ready: "All {totalWord} {itemName}! Listen — the isle is already humming. Finish at my dock, Captain.",
+        finished: "Music restored, Captain — {rewardPearls} pearls and a tune in your honour. Sail on the wind!",
+        farewell: "{name} waves from the tower. 'May the wind always know your name!'"
+      }
+    },
+    {
+      id: 'rook',
+      name: 'Rook',
+      islandId: 'smugglers-rest',
+      personality: 'a jovial ex-smuggler turned tea trader',
+      dockOffset: { dx: 227, dy: -104 },
+      x: 0,
+      y: 0,
+      portrait: { skin: '#c68642', hair: '#111111', shirt: '#6f1d46', hairStyle: 'short', accessory: 'glasses' },
+      state: 'notMet',
+      hearts: 0,
+      armed: true,
+      quest: {
+        type: 'fetch',
+        itemName: 'Jade Teacups',
+        itemSingular: 'Jade Teacup',
+        totalWord: 'two',
+        rewardPearls: 14,
+        rewardHearts: 1,
+        items: [
+          { x: 959, y: 1650, taken: false, phase: 0 },
+          { x: 637, y: 1341, taken: false, phase: 2 }
+        ]
+      },
+      lines: {
+        greeting: "Captain! Rook — tea trader, formerly of other trades, all forgotten. My {totalWord} best {itemName} slipped their crate in the shallows. Recover them from the violet markers and there's a generous reward. Entirely legal, Captain. Deal?",
+        accepted: "Wonderful. East and north-west they floated. No questions at the dock, and none asked.",
+        active: "Cups counted: {got} of {total}. The rest are bobbing at violet markers, Captain. Tea waits for no one.",
+        ready: "Both {totalWord} {itemName}, intact! Rare, Captain. Dock and let's settle accounts — honestly.",
+        finished: "A pleasure doing honest business — {rewardPearls} pearls and a smuggler's handshake, Captain.",
+        farewell: "{name} waves from the crate stack. 'Fair winds, Captain. Remember: tea, not trouble.'"
+      }
+    },
+    {
+      id: 'marisol',
+      name: 'Marisol',
+      islandId: 'lagoon',
+      personality: 'a dreamy lagoon ferrymaid who hums while rowing',
+      dockOffset: { dx: -97, dy: -194 },
+      x: 0,
+      y: 0,
+      portrait: { skin: '#f1c27d', hair: '#5b3427', shirt: '#2ec4b6', hairStyle: 'ponytail', accessory: 'flower', accessoryColor: '#ffd6ff' },
+      state: 'notMet',
+      hearts: 0,
+      armed: true,
+      quest: {
+        type: 'fetch',
+        itemName: 'Lagoon Lilies',
+        itemSingular: 'Lagoon Lily',
+        totalWord: 'three',
+        rewardPearls: 10,
+        rewardHearts: 1,
+        items: [
+          { x: 1392, y: 1341, taken: false, phase: 0 },
+          { x: 1690, y: 1509, taken: false, phase: 2 },
+          { x: 842, y: 1787, taken: false, phase: 4 }
+        ]
+      },
+      lines: {
+        greeting: "Oh, hello Captain — Marisol, I ferry folks across the lagoon and sing to the lilies. My {totalWord} prize {itemName} drifted from my dock garden. Would you gather them at the violet markers? Deal?",
+        accepted: "Thank you, Captain. One near, two far — follow the violet bobbing and hum along.",
+        active: "Lilies home so far: {got} of {total}. The rest drift at violet markers, Captain.",
+        ready: "All {totalWord} {itemName}! The lagoon is in bloom again. Come and finish, Captain.",
+        finished: "You smell of rain and good deeds — {rewardPearls} pearls and a song is yours, Captain.",
+        farewell: "{name} waves from the ferry. 'Calm crossing, Captain!'"
+      }
+    },
+    {
+      id: 'sedge',
+      name: 'Sedge',
+      islandId: 'seagull-rock',
+      personality: 'a gull-obsessed feather collector with terrible jokes',
+      dockOffset: { dx: -253, dy: 59 },
+      x: 0,
+      y: 0,
+      portrait: { skin: '#ffdbac', hair: '#8a8d93', shirt: '#457b9d', hairStyle: 'bald', accessory: 'glasses' },
+      state: 'notMet',
+      hearts: 0,
+      armed: true,
+      quest: {
+        type: 'fetch',
+        itemName: 'Feather Fans',
+        itemSingular: 'Feather Fan',
+        totalWord: 'two',
+        rewardPearls: 8,
+        rewardHearts: 1,
+        items: [
+          { x: 2198, y: 1197, taken: false, phase: 0 },
+          { x: 2452, y: 682, taken: false, phase: 2 }
+        ]
+      },
+      lines: {
+        greeting: "Captain! Sedge, of Seagull Rock — gull keeper, fan maker, joke teller. My {totalWord} finest {itemName} caught the wind and flew off, would you believe it? Fetch them from the violet markers. Deal?",
+        accepted: "Splendid! One south-east, one north. The gulls will supervise — loudly.",
+        active: "Feathers counted: {got} of {total}. Why did the gull cross the bay? To reach the violet markers, Captain.",
+        ready: "Both {totalWord} {itemName} recovered! The colony applauds — listen. Dock, Captain, dock.",
+        farewell: "{name} waves. 'Mine! Mine! — I mean, fair winds, Captain!'",
+        finished: "Fine fanning weather ahead — {rewardPearls} pearls and Sedge's finest regards, Captain."
+      }
+    },
+    {
+      id: 'vera',
+      name: 'Vera',
+      islandId: 'orchid',
+      personality: 'a ruins botanist who reads orchids like old letters',
+      dockOffset: { dx: 180, dy: 151 },
+      x: 0,
+      y: 0,
+      portrait: { skin: '#8d5524', hair: '#2b2b2b', shirt: '#9b5de5', hairStyle: 'long', accessory: 'flower', accessoryColor: '#ff70a6' },
+      state: 'notMet',
+      hearts: 0,
+      armed: true,
+      quest: {
+        type: 'fetch',
+        itemName: 'Orchid Seeds',
+        itemSingular: 'Orchid Seed',
+        totalWord: 'three',
+        rewardPearls: 12,
+        rewardHearts: 1,
+        items: [
+          { x: 854, y: 954, taken: false, phase: 0 },
+          { x: 1202, y: 992, taken: false, phase: 2 },
+          { x: 1167, y: 1503, taken: false, phase: 4 }
+        ]
+      },
+      lines: {
+        greeting: "Captain. Vera — I study these ruins and their orchids. My {totalWord} rare {itemName} scattered when the old stones sang last night. Recover them from the violet markers and the archive will thank you. Deal?",
+        accepted: "Precisely. West, east and south-east — each one a small green sentence. Bring them home, Captain.",
+        active: "Catalogued so far: {got} of {total}. The remaining {itemName} wait at violet markers.",
+        ready: "All {totalWord} {itemName}, safe. The ruins approve, Captain — they rarely approve. Dock, please.",
+        finished: "Exquisite work — {rewardPearls} pearls and the archive's gratitude, Captain.",
+        farewell: "{name} waves from the columns. 'Read the wind well, Captain.'"
+      }
+    },
+    {
+      id: 'elio',
+      name: 'Elio',
+      islandId: 'northlight',
+      personality: 'an aurora watcher who charts lights and writes poems about them',
+      dockOffset: { dx: 221, dy: 112 },
+      x: 0,
+      y: 0,
+      portrait: { skin: '#f2c79b', hair: '#f4f1de', shirt: '#3a506b', hairStyle: 'curly', accessory: 'cap', accessoryColor: '#e0aaff' },
+      state: 'notMet',
+      hearts: 0,
+      armed: true,
+      quest: {
+        type: 'fetch',
+        itemName: 'Star Charts',
+        itemSingular: 'Star Chart',
+        totalWord: 'two',
+        rewardPearls: 13,
+        rewardHearts: 1,
+        items: [
+          { x: 679, y: 320, taken: false, phase: 0 },
+          { x: 623, y: 179, taken: false, phase: 2 }
+        ]
+      },
+      lines: {
+        greeting: "Captain! Elio — I watch Northlight's auroras and chart the sky. My {totalWord} working {itemName} blew into the bay with last night's lights. Fetch them from the violet markers before the ink runs. Deal?",
+        accepted: "Marvellous! East and north-east they drifted. Mind the chill, Captain.",
+        active: "Charts found: {got} of {total}. The sky provides the rest at violet markers.",
+        ready: "Both {totalWord} {itemName} recovered! Tonight's sky is saved. Dock and finish, Captain.",
+        finished: "Written in the stars: {rewardPearls} pearls, and my heart among them, Captain.",
+        farewell: "{name} waves under the aurora. 'Clear skies, Captain!'"
       }
     }
   ];
@@ -816,11 +1152,25 @@
     // head
     ctx.fillStyle = friend.portrait.skin;
     ctx.beginPath(); ctx.arc(0, -20, 11, 0, Math.PI * 2); ctx.fill();
-    // hair
+    // hair (style from portrait data; 'long' is the original style)
     ctx.fillStyle = friend.portrait.hair;
-    ctx.beginPath(); ctx.arc(0, -23, 11, Math.PI, Math.PI * 2); ctx.fill();
-    ctx.fillRect(-11, -24, 4, 10);
-    ctx.fillRect(7, -24, 4, 10);
+    var hairStyle = friend.portrait.hairStyle || 'long';
+    if (hairStyle !== 'bald') {
+      ctx.beginPath(); ctx.arc(0, -23, 11, Math.PI, Math.PI * 2); ctx.fill();
+    }
+    if (hairStyle === 'long') {
+      ctx.fillRect(-11, -24, 4, 10);
+      ctx.fillRect(7, -24, 4, 10);
+    } else if (hairStyle === 'ponytail') {
+      ctx.fillRect(7, -24, 4, 18);
+    } else if (hairStyle === 'bun') {
+      ctx.beginPath(); ctx.arc(0, -33, 5.5, 0, Math.PI * 2); ctx.fill();
+    } else if (hairStyle === 'curly') {
+      var curls = [[-8, -28], [-3, -32], [3, -32], [8, -28], [-10, -22], [10, -22]];
+      for (var cu = 0; cu < curls.length; cu++) {
+        ctx.beginPath(); ctx.arc(curls[cu][0], curls[cu][1], 3.4, 0, Math.PI * 2); ctx.fill();
+      }
+    }
     // eyes + smile
     ctx.fillStyle = '#26323a';
     ctx.beginPath(); ctx.arc(-4, -19, 1.5, 0, Math.PI * 2); ctx.fill();
@@ -828,6 +1178,43 @@
     ctx.strokeStyle = '#26323a';
     ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(0, -16, 5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    // accessory (from portrait data; 'none' draws nothing)
+    var accessory = friend.portrait.accessory || 'none';
+    var accColor = friend.portrait.accessoryColor || '#d6495b';
+    if (accessory === 'cap') {
+      ctx.fillStyle = accColor;
+      ctx.beginPath(); ctx.arc(0, -24, 12, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fill();
+      ctx.fillRect(0, -26, 14, 3);
+    } else if (accessory === 'sunhat') {
+      ctx.fillStyle = accColor;
+      ellipse(0, -27, 19, 5); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -27, 9, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fill();
+    } else if (accessory === 'scarf') {
+      ctx.fillStyle = accColor;
+      ctx.fillRect(-11, -28, 22, 6);
+      ctx.fillRect(8, -24, 5, 12);
+    } else if (accessory === 'flower') {
+      ctx.fillStyle = accColor;
+      for (var pe = 0; pe < 5; pe++) {
+        var pa = (pe / 5) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(9 + Math.cos(pa) * 3.4, -28 + Math.sin(pa) * 3.4, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath(); ctx.arc(9, -28, 2, 0, Math.PI * 2); ctx.fill();
+    } else if (accessory === 'glasses') {
+      ctx.strokeStyle = '#26323a';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(-4, -19, 4.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(4, -19, 4.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0.5, -19); ctx.lineTo(3.5, -19); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-8.5, -20); ctx.lineTo(-11, -22); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(8.5, -20); ctx.lineTo(11, -22); ctx.stroke();
+    } else if (accessory === 'earring') {
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath(); ctx.arc(-11, -13, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
     // waving arm
     ctx.strokeStyle = friend.portrait.skin;
     ctx.lineWidth = 4;

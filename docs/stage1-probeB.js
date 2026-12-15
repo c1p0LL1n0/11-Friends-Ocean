@@ -114,7 +114,7 @@ const TESTA = `    {
       id: 'testa',
       name: 'Testa',
       islandId: 'palm-rest',
-      dockOffset: { dx: -200, dy: 140 },
+      dockOffset: { dx: -300, dy: 280 },
       x: 0,
       y: 0,
       portrait: { skin: '#8d5524', hair: '#222222', shirt: '#d6495b' },
@@ -179,6 +179,10 @@ function angleDiff(a, b) {
 function sailTo(tx, ty, stopWhen, maxFrames, label) {
   for (let i = 0; i < maxFrames; i++) {
     if (stopWhen()) { releaseAll(); return true; }
+    if (dialogueOpen()) {
+      const closeBtn = getEl('dialogueButtons').children.find(b => b.textContent === 'Close');
+      if (closeBtn) closeBtn.click(); // en-route friend dialogue: dismiss like a player
+    }
     assert(boatPos, 'boat position unknown');
     const desired = Math.atan2(ty - boatPos.y, tx - boatPos.x);
     const diff = angleDiff(boatPos.angle, desired);
@@ -210,7 +214,7 @@ console.log('PASS initial HUD (focused Mira, 0/3 hearts, quest line)');
 // Sail to Testa (palm-rest + dockOffset = 1750,640): auto-open must switch HUD to Testa.
 for (let attempt = 0; attempt < 6 && getEl('dialogueName').textContent !== 'Testa'; attempt++) {
   sailTo(1750, 640, () => dialogueOpen(), 60 * 90, 'reach Testa dock');
-  if (getEl('dialogueName').textContent === 'Mira') {
+  if (getEl('dialogueName').textContent !== 'Testa') {
     getEl('dialogueButtons').children.find(b => b.textContent === 'Close').click(); // dismiss en-route Mira, keep sailing
   }
 }
@@ -223,7 +227,12 @@ getEl('dialogueButtons').children.find(b => b.textContent === 'Close').click();
 assert(!dialogueOpen(), 'Testa dialogue closed');
 
 // Sail back to Mira: HUD must switch back on open.
-sailTo(935, 818, () => dialogueOpen(), 60 * 90, 'reach Mira dock');
+for (let attempt = 0; attempt < 6 && !(dialogueOpen() && getEl('dialogueName').textContent === 'Mira'); attempt++) {
+  sailTo(935, 818, () => dialogueOpen(), 60 * 90, 'reach Mira dock');
+  if (dialogueOpen() && getEl('dialogueName').textContent !== 'Mira') {
+    getEl('dialogueButtons').children.find(b => b.textContent === 'Close').click(); // en-route friend, keep sailing
+  }
+}
 assert.strictEqual(getEl('dialogueName').textContent, 'Mira', 'dialogue is Mira');
 assert.strictEqual(getEl('friendLabel').textContent, 'Mira', 'HUD label switches back to Mira on open');
 assert.strictEqual(getEl('friendHeartsText').textContent, 'Mira hearts: 0 of 3', 'sr hearts switch back');

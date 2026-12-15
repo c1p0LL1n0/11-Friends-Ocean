@@ -11,10 +11,10 @@ function makeCtx(isMain) {
   const grad = { addColorStop() {} };
   let lastTranslate = null;
   const ctx = {
-    calls: 0,
+    calls: 0, texts: [],
     save() {}, restore() {}, beginPath() {}, closePath() {}, moveTo() {},
     lineTo() {}, quadraticCurveTo() {}, arc() {}, ellipse() {}, fill() {},
-    stroke() {}, fillRect() {}, strokeRect() {}, clearRect() {}, fillText() {},
+    stroke() {}, fillRect() {}, strokeRect() {}, clearRect() {}, fillText(t) { this.texts.push(String(t)); },
     setLineDash() {},
     translate(x, y) { lastTranslate = { x, y }; },
     rotate(a) {
@@ -140,6 +140,10 @@ function angleDiff(a, b) {
 function sailTo(tx, ty, stopWhen, maxFrames, label) {
   for (let i = 0; i < maxFrames; i++) {
     if (stopWhen()) { releaseAll(); return true; }
+    if (dialogueOpen()) {
+      const closeBtn = getEl('dialogueButtons').children.find(b => b.textContent === 'Close');
+      if (closeBtn) closeBtn.click(); // en-route friend dialogue: dismiss like a player
+    }
     assert(boatPos, 'boat position unknown');
     const desired = Math.atan2(ty - boatPos.y, tx - boatPos.x);
     const diff = angleDiff(boatPos.angle, desired);
@@ -193,17 +197,18 @@ const items = [[520, 430], [1180, 520], [1010, 1010]];
 items.forEach(([x, y], idx) => {
   sailTo(x, y, () => distTo(x, y) < 36, 60 * 60, 'collect item ' + idx);
   stepFrames(3);
-  const expect = (idx + 1) + '/3';
-  assert.ok(getEl('questText').textContent.includes(expect) || idx === 2,
-    'HUD progress ' + expect + ': ' + getEl('questText').textContent);
-  console.log('PASS collected Moon Pearl ' + (idx + 1) + '/3 at ' + x + ',' + y + ' HUD: ' + getEl('questText').textContent);
+  const expect = 'Moon Pearl ' + (idx + 1) + '/3';
+  assert.ok(canvases.game._ctx.texts.includes(expect), 'floater progress ' + expect);
+  console.log('PASS collected ' + expect + ' at ' + x + ',' + y + ' (focused HUD: ' + getEl('friendLabel').textContent + ')');
 });
-assert.strictEqual(getEl('questText').textContent, 'Quest complete soon: return to Mira at the dock.', 'ready quest line');
+// Ready HUD line asserted below after re-focusing Mira at her dock
+// (an en-route Elio/Tamsin dialogue legitimately holds HUD focus).
 
 // --- Return, finish quest: +10 pearls, hearts 0->1 ---
 const pearlsBefore = Number(getEl('pearlCount').textContent);
 sailTo(935, 818, () => dialogueOpen(), 60 * 60, 'return to Mira ready');
 assert.ok(getEl('dialogueText').textContent.startsWith('All three Moon Pearls!'), 'ready praise: ' + getEl('dialogueText').textContent);
+assert.strictEqual(getEl('questText').textContent, 'Quest complete soon: return to Mira at the dock.', 'ready quest line after re-focus');
 assert.strictEqual(primaryButton().textContent, 'Finish quest (+10 pearls)', 'finish button label');
 const finishBtn = primaryButton();
 finishBtn.click();
@@ -220,7 +225,12 @@ console.log('PASS finish quest: +10 pearls, hearts 0->1 (♥♡♡), done HUD + 
 // --- Close, sail away >170 to re-arm, return: farewell dialogue reopens ---
 getEl('dialogueButtons').children.find(b => b.textContent === 'Close').click();
 sailTo(300, 1400, () => distTo(935, 818) > 200, 60 * 60, 'sail away to re-arm');
-sailTo(935, 818, () => dialogueOpen(), 60 * 60, 'return for farewell');
+for (let attempt = 0; attempt < 6 && !(dialogueOpen() && getEl('dialogueName').textContent === 'Mira'); attempt++) {
+  sailTo(935, 818, () => dialogueOpen(), 60 * 60, 'return for farewell');
+  if (getEl('dialogueName').textContent !== 'Mira') {
+    getEl('dialogueButtons').children.find(b => b.textContent === 'Close').click(); // en-route friend, keep sailing
+  }
+}
 assert.ok(getEl('dialogueText').textContent.startsWith('Mira waves from her dock.'), 'farewell line: ' + getEl('dialogueText').textContent);
 console.log('PASS per-friend re-arm after leaving 170px, farewell dialogue');
 
