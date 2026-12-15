@@ -15,6 +15,8 @@
   var mctx = minimap.getContext('2d');
   var compass = document.getElementById('compass');
   var cctx = compass.getContext('2d');
+  var ribbon = document.getElementById('ribbon');
+  var rctx = ribbon ? ribbon.getContext('2d') : null;
 
   var WORLD_W = 2600;
   var WORLD_H = 1900;
@@ -332,7 +334,7 @@
       },
       lines: {
         greeting: "Oh, hello Captain — Marisol. The lagoon charts are missing three lovely spots I sing about. Sail to the violet markers, chart all three, and my ferry songs are yours. Deal?",
-        accepted: "Thank you, Captain. Any order you like — the lagoon keeps its secrets in threes. Violet markers, Captain.",
+        accepted: "Thank you, Captain. Any order you like — the lagoon keeps its treasures in threes. Violet markers, Captain.",
         active: "Charted so far: {got} of {total} spots. The rest bob at violet markers.",
         ready: "All three spots charted and sung! Come and finish, Captain.",
         finished: "You smell of rain and good deeds — {rewardPearls} pearls and a song is yours, Captain.",
@@ -467,8 +469,14 @@
     x: 300, y: 760,
     vx: 0, vy: 0,
     angle: 0, // 0 = east
-    radius: 20
+    radius: 20,
+    heading: 0, // refreshed every frame for window.__ocean (R9)
+    speed: 0
   };
+
+  // Global wind: dir = angle the wind blows TOWARD (rad, 0 = east, y-down),
+  // speed in knots. Both vary slowly over time; refreshed every frame.
+  var wind = { dir: -0.7, speed: 10 };
 
   var DIFF = 1.03; // shore collision ellipse factor
   var pearls = []; // regular collectible pearls (currency)
@@ -513,6 +521,10 @@
 
   var el = {
     pearls: document.getElementById('pearlCount'),
+    hudSpeed: document.getElementById('hudSpeed'),
+    hudHeading: document.getElementById('hudHeading'),
+    hudWind: document.getElementById('hudWind'),
+    hudPos: document.getElementById('hudPos'),
     friendLabel: document.getElementById('friendLabel'),
     hearts: document.getElementById('friendHearts'),
     heartsText: document.getElementById('friendHeartsText'),
@@ -877,12 +889,21 @@
     return friends[0];
   }
 
+  // Hearts are inline SVG (no icon fonts / no emoji glyphs).
+  function heartSVG(count) {
+    var s = '';
+    for (var i = 0; i < 3; i++) {
+      s += '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">' +
+        '<path d="M12 21C7 16.5 3 13 3 8.8 3 6 5.2 4 7.8 4c1.7 0 3.2.9 4.2 2.3C13 4.9 14.5 4 16.2 4 18.8 4 21 6 21 8.8c0 4.2-4 7.7-9 12.2z" fill="' +
+        (i < count ? '#d6336c' : 'none') + '" stroke="#d6336c" stroke-width="1.6"/></svg>';
+    }
+    return s;
+  }
+
   function updateHUD() {
     el.pearls.textContent = String(pearlCount);
     var friend = getFocusedFriend();
-    var h = '';
-    for (var i = 0; i < 3; i++) h += (i < friend.hearts ? '♥' : '♡');
-    el.hearts.textContent = h;
+    el.hearts.innerHTML = heartSVG(friend.hearts);
     if (el.friendLabel) el.friendLabel.textContent = friend.name;
     if (el.heartsText) {
       el.heartsText.textContent = friend.name + ' hearts: ' + friend.hearts + ' of 3';
@@ -1057,9 +1078,24 @@
   }
   function sndClick() { tone(660, 0, 0.06, 'square', 0.03); }
 
+  var MUTE_KEY = 'efo-muted';
+
+  // Restore the persisted mute toggle without creating an AudioContext
+  // (creating one before a user gesture would log an autoplay warning).
+  function loadMuted() {
+    var store = storageOrNull();
+    if (!store) return;
+    try { muted = store.getItem(MUTE_KEY) === '1'; } catch (err) { muted = false; }
+    el.muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+  }
+
   function setMuted(m) {
     muted = m;
     el.muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    var store = storageOrNull();
+    if (store) {
+      try { store.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (err) { /* session-only then */ }
+    }
     if (audioCtx && masterGain) {
       masterGain.gain.setTargetAtTime(m ? 0 : 1, audioCtx.currentTime, 0.05);
     }
@@ -1263,15 +1299,24 @@
   }
 
   function windAngle() {
-    var base = -0.7 + Math.sin(time * 0.05) * 0.45; // wind blows TOWARD this angle
+    var base = -0.7 + Math.sin(time * 0.05) * 0.45 + Math.sin(time * 0.017 + 1.7) * 0.1;
     return base + Math.sin(time * 0.11) * 0.9 * gustStrength();
   }
 
+  // Wind speed in knots: slow variation plus a little extra in gusts.
+  function windSpeed() {
+    return (9 + 3.5 * Math.sin(time * 0.021) + 1.5 * Math.sin(time * 0.0073 + 2.0)) *
+      (1 + 0.15 * gustStrength());
+  }
+
+  // Sail trim vs wind angle: ~0 in irons (within ~20 deg of the wind eye),
+  // poor close-hauled, strong on a broad reach / dead run.
   function windFactor(angle) {
-    var w = windAngle();
-    var dot = Math.cos(angle) * Math.cos(w) + Math.sin(angle) * Math.sin(w);
-    var base = 0.68 + 0.42 * ((dot + 1) / 2); // 0.68 upwind .. 1.10 downwind
-    return base * (1 + 0.25 * gustStrength());
+    var d = angle - windAngle();
+    d = Math.atan2(Math.sin(d), Math.cos(d)); // 0 = dead run, +-PI = in irons
+    var offWind = Math.PI - Math.abs(d);      // 0 = in irons, PI = dead run
+    var f = offWind < 0.35 ? 0.06 : Math.pow((1 - Math.cos(offWind)) / 2, 0.7);
+    return f * (1 + 0.25 * gustStrength());
   }
 
   // Day cycle (tint only): 120s period — dawn / day / dusk phases with
@@ -1299,6 +1344,8 @@
 
   function update(dt) {
     time += dt;
+    wind.dir = windAngle();
+    wind.speed = windSpeed();
     if (paused || dialogueOpen) return;
 
     var turn = 0;
@@ -1309,14 +1356,22 @@
 
     var speed = Math.sqrt(boat.vx * boat.vx + boat.vy * boat.vy);
     var turnAuthority = 0.45 + Math.min(1, speed / 140) * 0.75;
-    boat.angle += turn * 1.85 * turnAuthority * dt;
+    boat.angle += turn * 1.2 * turnAuthority * dt;
 
     var wf = windFactor(boat.angle);
+    var ch = Math.cos(boat.angle), sh = Math.sin(boat.angle);
+    var vAlong = boat.vx * ch + boat.vy * sh; // speed along heading (negative = reversing)
     var accel = 0;
     if (fwd) accel += 170 * wf;
-    if (back) accel -= 85;
-    boat.vx += Math.cos(boat.angle) * accel * dt;
-    boat.vy += Math.sin(boat.angle) * accel * dt;
+    if (back) accel -= (vAlong > 0 ? 85 : 22); // brake hard while moving, reverse gently
+    boat.vx += ch * accel * dt;
+    boat.vy += sh * accel * dt;
+    vAlong = boat.vx * ch + boat.vy * sh;
+    if (vAlong < -45) { // cap reverse speed
+      var excess = vAlong + 45;
+      boat.vx -= excess * ch;
+      boat.vy -= excess * sh;
+    }
 
     // Gentle current near islands: pushes away from shore.
     for (var ci = 0; ci < islands.length; ci++) {
@@ -1334,6 +1389,12 @@
     var drag = Math.max(0, 1 - 0.85 * dt);
     boat.vx *= drag;
     boat.vy *= drag;
+    // Braking (S held) heaves the boat to: extra drag keeps speed low.
+    if (back) {
+      var bdrag = Math.max(0, 1 - 2.2 * dt);
+      boat.vx *= bdrag;
+      boat.vy *= bdrag;
+    }
 
     var sp = Math.sqrt(boat.vx * boat.vx + boat.vy * boat.vy);
     var MAXS = 265;
@@ -1393,7 +1454,8 @@
     }
     if (!dialogueOpen) {
       var nearFriend = nearestFriend(118);
-      if (nearFriend && nearFriend.armed) openDialogue(nearFriend);
+      // Auto-greet only when docking slowly, so sailing past never stalls the sim.
+      if (nearFriend && nearFriend.armed && speed < 70) openDialogue(nearFriend);
     }
 
     // Regular pearls.
@@ -1996,6 +2058,7 @@
 
     drawMinimap();
     drawCompass();
+    drawRibbon();
   }
 
   function drawMinimap() {
@@ -2080,6 +2143,79 @@
     mctx.restore();
   }
 
+  // Screen angle (rad, 0=east, y-down) -> compass bearing degrees (0=N, clockwise).
+  function bearingOf(angleRad) {
+    var deg = angleRad * 180 / Math.PI;
+    return ((deg + 90) % 360 + 360) % 360;
+  }
+  var CARDS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  function cardinal(deg) {
+    return CARDS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+  }
+
+  // Per-frame text readouts: speed, heading, wind (arrow bearing + speed), position.
+  function updateHudDynamic() {
+    if (!el.hudSpeed) return;
+    var sp = Math.sqrt(boat.vx * boat.vx + boat.vy * boat.vy);
+    el.hudSpeed.textContent = sp.toFixed(0) + ' kn';
+    var hdg = bearingOf(boat.angle);
+    el.hudHeading.textContent = String(Math.round(hdg)).padStart(3, '0') + '° ' + cardinal(hdg);
+    var wb = bearingOf(windAngle());
+    el.hudWind.textContent = windSpeed().toFixed(0) + ' kn → ' + cardinal(wb);
+    el.hudPos.textContent = Math.round(boat.x) + ', ' + Math.round(boat.y);
+  }
+
+  // Compass ribbon: cardinal strip scrolling with the heading, centre caret,
+  // and a brown wind marker at the wind bearing.
+  function drawRibbon() {
+    if (!rctx) return;
+    var w = rctx.canvas.width, h = rctx.canvas.height;
+    var cx = w / 2;
+    var pxPerDeg = (w / 2) / 90; // shows +-90 deg around the heading
+    rctx.clearRect(0, 0, w, h);
+    var headingB = bearingOf(boat.angle);
+    rctx.textAlign = 'center';
+    rctx.textBaseline = 'middle';
+    for (var b = -180; b <= 180; b += 15) {
+      var absB = ((headingB + b) % 360 + 360) % 360;
+      var x = cx + b * pxPerDeg;
+      if (x < 4 || x > w - 4) continue;
+      var isCard = b % 45 === 0;
+      rctx.strokeStyle = '#52616a';
+      rctx.lineWidth = isCard ? 2 : 1;
+      rctx.beginPath();
+      rctx.moveTo(x, h - 10);
+      rctx.lineTo(x, h - (isCard ? 20 : 15));
+      rctx.stroke();
+      if (isCard) {
+        rctx.font = 'bold 12px system-ui, sans-serif';
+        rctx.fillStyle = absB === 0 ? '#c0392b' : '#0b3d4d';
+        rctx.fillText(cardinal(absB), x, 13);
+      }
+    }
+    // centre caret = boat heading
+    rctx.fillStyle = '#0b5e7a';
+    rctx.beginPath();
+    rctx.moveTo(cx, 2);
+    rctx.lineTo(cx - 5, 10);
+    rctx.lineTo(cx + 5, 10);
+    rctx.closePath();
+    rctx.fill();
+    // wind marker (brown) at the wind bearing relative to heading
+    var wrel = ((bearingOf(windAngle()) - headingB + 540) % 360) - 180;
+    var wx = cx + wrel * pxPerDeg;
+    if (wx > 6 && wx < w - 6) {
+      rctx.fillStyle = '#a0682c';
+      rctx.beginPath();
+      rctx.moveTo(wx, h - 24);
+      rctx.lineTo(wx + 5, h - 17);
+      rctx.lineTo(wx, h - 10);
+      rctx.lineTo(wx - 5, h - 17);
+      rctx.closePath();
+      rctx.fill();
+    }
+  }
+
   function drawCompass() {
     var w = compass.width, h = compass.height;
     var cx = w / 2, cy = h / 2, r = w / 2 - 8;
@@ -2135,7 +2271,7 @@
     cctx.restore();
     cctx.font = '9px system-ui, sans-serif';
     cctx.fillStyle = '#a0682c';
-    cctx.fillText('wind', cx, cy + r - 12);
+    cctx.fillText('wind ' + windSpeed().toFixed(0), cx, cy + r - 12);
   }
 
   /* ---------------- Resize + main loop ---------------- */
@@ -2163,6 +2299,31 @@
   }
 
   updateHUD();
+  loadMuted();
+
+  // Debug handle for automated checks (R9): live boat/wind objects plus
+  // rolling frame-time stats; refreshed every frame.
+  var __ocean = window.__ocean = {
+    boat: boat,
+    wind: wind,
+    stats: { frames: 0, avgMs: 0, p95Ms: 0, maxMs: 0 }
+  };
+  var frameSamples = [];
+  var frameCount = 0;
+  var MAX_SAMPLES = 1800; // ~30 s at 60 fps
+
+  function refreshStats() {
+    var n = frameSamples.length;
+    if (!n) return;
+    var sorted = frameSamples.slice().sort(function (a, b) { return a - b; });
+    var sum = 0;
+    for (var i = 0; i < n; i++) sum += frameSamples[i];
+    var p95idx = Math.min(n - 1, Math.ceil(0.95 * n) - 1);
+    __ocean.stats.frames = frameCount;
+    __ocean.stats.avgMs = Math.round((sum / n) * 100) / 100;
+    __ocean.stats.p95Ms = Math.round(sorted[p95idx] * 100) / 100;
+    __ocean.stats.maxMs = Math.round(sorted[n - 1] * 100) / 100;
+  }
 
   var lastTs = 0;
   function frame(ts) {
@@ -2171,8 +2332,21 @@
     lastTs = ts;
     if (dt > 0.05) dt = 0.05; // clamp big pauses
     if (dt < 0) dt = 0;
+    var t0 = performance.now();
     update(dt);
     render();
+    var ms = performance.now() - t0;
+    frameCount++;
+    if (frameCount > 1) { // first load frame exempt from stats
+      frameSamples.push(ms);
+      if (frameSamples.length > MAX_SAMPLES) frameSamples.shift();
+    }
+    refreshStats();
+    boat.heading = boat.angle;
+    boat.speed = Math.sqrt(boat.vx * boat.vx + boat.vy * boat.vy);
+    wind.dir = windAngle();
+    wind.speed = windSpeed();
+    updateHudDynamic();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

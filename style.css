@@ -102,6 +102,23 @@ button:active { background: #ffe1ad; }
   background: rgba(255, 253, 244, 0.88);
 }
 
+/* ---------- Compass ribbon (top centre) ---------- */
+#ribbonWrap {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  pointer-events: none;
+}
+
+#ribbon {
+  border: 2px solid rgba(255, 253, 244, 0.85);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 40, 60, 0.35);
+  background: rgba(255, 253, 244, 0.88);
+}
+
 /* ---------- Dialogue ---------- */
 #dialogue {
   position: fixed;
@@ -224,7 +241,21 @@ button:active { background: #ffe1ad; }
 .touch-cluster button.held { background: #ffb85c; }
 #talkBtn { font-size: 15px; }
 
+/* CSS-drawn direction triangles (no icon fonts, no emoji) */
+.tri { display: block; width: 0; height: 0; border: 11px solid transparent; }
+.tri-up { border-bottom-color: #0b3d4d; border-top: 0; margin-top: -8px; }
+.tri-down { border-top-color: #0b3d4d; border-bottom: 0; margin-bottom: -8px; }
+.tri-left { border-right-color: #0b3d4d; border-left: 0; margin-left: -8px; }
+.tri-right { border-left-color: #0b3d4d; border-right: 0; margin-right: -8px; }
+
+.hearts svg { vertical-align: -2px; }
+
 /* ---------- Small screens ---------- */
+@media (max-width: 900px) {
+  #ribbonWrap { top: auto; bottom: 96px; }
+  #ribbon { width: 220px; height: 34px; }
+}
+
 @media (max-width: 640px) {
   #hud { max-width: 220px; padding: 8px 10px; }
   .hud-row { font-size: 13px; }

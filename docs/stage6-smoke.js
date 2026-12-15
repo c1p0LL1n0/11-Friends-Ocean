@@ -105,7 +105,7 @@ class FakeNode {
 }
 class FakeAudioContext {
   constructor() {
-    this.state = 'running'; this.currentTime = 0; this.sampleRate = 44100;
+    this.state = 'suspended'; this.currentTime = 0; this.resumeCalls = 0; this.sampleRate = 44100;
     this.destination = new FakeNode('destination'); this.nodes = [];
     FakeAudioContext.instances.push(this);
   }
@@ -125,7 +125,7 @@ class FakeAudioContext {
     const n = new FakeNode('filter'); n.type = 'lowpass';
     n.frequency = new FakeParam(500); n.Q = new FakeParam(0.7); this.nodes.push(n); return n;
   }
-  resume() { this.state = 'running'; return Promise.resolve(); }
+  resume() { this.resumeCalls++; this.state = 'running'; return Promise.resolve(); }
 }
 FakeAudioContext.instances = [];
 
@@ -233,6 +233,7 @@ console.log('PASS accept quest -> active, accepted line + HUD 0/3');
 if (STAGE6_PHASE !== 'noaudio') {
   const actx = FakeAudioContext.instances[0];
   assert.ok(actx, 'AudioContext created on first gesture');
+  assert.ok(actx.resumeCalls >= 1 && actx.state === 'running', 'suspended context resumed on gesture (ensureAudio path), calls=' + actx.resumeCalls);
   const master = actx.nodes.find(n => n.kind === 'gain' && n.connections.includes(actx.destination));
   assert.ok(master, 'master gain routes to destination');
   const bufSrc = actx.nodes.find(n => n.kind === 'bufferSource');

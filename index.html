@@ -12,12 +12,20 @@
 
 <div id="hud" aria-live="polite">
   <div class="hud-row hud-title">11 Friends Ocean <span class="badge">Prototype 1</span></div>
+  <div class="hud-row"><span class="label">Speed</span> <strong id="hudSpeed">0 kn</strong>
+    <span class="label">Hdg</span> <strong id="hudHeading">—</strong></div>
+  <div class="hud-row"><span class="label">Wind</span> <strong id="hudWind">—</strong>
+    <span class="label">Pos</span> <strong id="hudPos">—</strong></div>
   <div class="hud-row"><span class="label">Pearls</span> <strong id="pearlCount">0</strong></div>
-  <div class="hud-row"><span class="label" id="friendLabel">Friend</span> <span id="friendHearts" class="hearts" aria-hidden="true">♡♡♡</span><span id="friendHeartsText" class="sr-only">Friend hearts: 0 of 3</span></div>
+  <div class="hud-row"><span class="label" id="friendLabel">Friend</span> <span id="friendHearts" class="hearts" aria-hidden="true"></span><span id="friendHeartsText" class="sr-only">Friend hearts: 0 of 3</span></div>
   <div class="hud-row hidden" id="cargoRow" aria-hidden="true">Cargo: empty</div>
   <div class="hud-row hidden" id="timerRow" aria-hidden="true">Race time: 0.0s</div>
   <div class="hud-row quest" id="questText">Sail to the gold marker dock to meet your first friend.</div>
   <div class="hud-row hint" id="hintText">WASD / arrows sail · E talk · P pause · M mute</div>
+</div>
+
+<div id="ribbonWrap" aria-label="Compass ribbon">
+  <canvas id="ribbon" width="320" height="44"></canvas>
 </div>
 
 <div id="topButtons">
@@ -66,12 +74,12 @@
 
 <div id="touchControls" aria-label="Touch controls">
   <div class="touch-cluster left-cluster">
-    <button type="button" data-hold="left" aria-label="Turn left">&#9664;</button>
-    <button type="button" data-hold="right" aria-label="Turn right">&#9654;</button>
+    <button type="button" data-hold="left" aria-label="Turn left"><span class="tri tri-left"></span></button>
+    <button type="button" data-hold="right" aria-label="Turn right"><span class="tri tri-right"></span></button>
   </div>
   <div class="touch-cluster right-cluster">
-    <button type="button" data-hold="back" aria-label="Slow down / reverse">&#9660;</button>
-    <button type="button" data-hold="forward" aria-label="Sail forward">&#9650;</button>
+    <button type="button" data-hold="back" aria-label="Slow down / reverse"><span class="tri tri-down"></span></button>
+    <button type="button" data-hold="forward" aria-label="Sail forward"><span class="tri tri-up"></span></button>
     <button type="button" id="talkBtn" aria-label="Talk to friend">Talk</button>
   </div>
 </div>

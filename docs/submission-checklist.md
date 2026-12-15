@@ -27,7 +27,7 @@ disclosure: [../README.md](../README.md)
 - [ ] No console errors on the primary journey; frame budget held in smoke test
 - [ ] Works offline from a static server; touch controls present
 - [ ] No external/CDN assets at runtime; everything original to this repo
-- [ ] No secrets or credentials committed
+- [ ] No credentials committed
 
 ## Build ownership note
 

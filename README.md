@@ -12,22 +12,28 @@ Design brief: [GAME.md](GAME.md) · Build task in Agentic DSL: [task.md](task.md
 
 ## Play
 
+Serve the repository root with any static file server, for example:
+
 ```sh
-python3 -m http.server 8080
-# open http://127.0.0.1:8080
+python3 -m http.server <port>
 ```
 
+then open `http://127.0.0.1:<port>/` in a browser (it serves `index.html`).
+
 No build step and no runtime downloads: everything the game loads comes from
-this repository.
+this repository (`index.html` + `style.css` + `game.js`, all relative paths).
 
 Current build is the Increment 1 playable prototype (`index.html`,
-`style.css`, `game.js`): sail a canvas ocean larger than the screen, meet
-the first friend Mira at her dock, collect her 3 Moon Pearls, return for
-+10 pearls and a friendship heart. Other isles are landmarks in this
-prototype; the remaining friends/quest chains are not in yet.
+`style.css`, `game.js`): sail a canvas ocean world (2600x1900, larger than
+the screen) with wind, current and gentle shore collision, meet the first
+friend Mira at her dock, collect her 3 Moon Pearls, return for +10 pearls
+and a friendship heart. Other isles are landmarks in this prototype; the
+remaining friends/quest chains are not in yet.
 
-Controls: **WASD / arrow keys** or on-screen touch buttons to sail,
-**E** / Talk near Mira's dock, **P** or **Esc** pause/help, **M** mute.
+Controls: **WASD / arrow keys** or on-screen touch buttons to sail
+(W/up throttle, S/down brake/reverse, A/D turn), **E** / Talk near Mira's
+dock, **P** or **Esc** pause/help, **M** mute. HUD shows speed, heading,
+wind arrow + speed and world position, plus a minimap and compass ribbon.
 Sail downwind (brown arrow on the compass) for a fuller sail; shores only
 slow you down.
 
@@ -39,15 +45,15 @@ kept current as the build progresses:
 | Tool / model | What it did |
 |---|---|
 | Band Desktop agent band (Planner seat, OpenCode / NVIDIA Mistral) | decomposition, sequencing, handoff discipline, freeze/report |
-| Band Coder seat (OpenCode / NVIDIA Mistral) | planned sole game editor per Band dispatch; no Increment 1 handoff had been received as of the prototype build below |
-| Dedicated OpenCode tab/session for this repo (Muse Ember 1.1 Free) | built the Increment 1 playable prototype directly (`index.html`/`style.css`/`game.js`), local verification, docs under `docs/`; Band Planner remained idle with task #1 Pending |
+| Band Coder seat (OpenCode / NVIDIA Mistral) | Increment 1 playable prototype per the task #1 handoff: `index.html`, `style.css`, `game.js` at repo root, acceptance checks A1–A5, this commit (completed from the in-repo draft) |
+| Earlier OpenCode session for this repo (Muse Ember 1.1 Free) | drafted the first prototype files and `docs/` in this repo before the Band handoff; the Coder seat completed and committed them as Increment 1 |
 | Band Reviewer seat (OpenCode / NVIDIA Nemotron) | independent verification: playable-build checks, browser smokes |
 | Band Hermes seat (local Hermes Agent / NVIDIA Mistral) | advisory: dependency/tooling update decisions (non-critical) |
 | Band Watcher seat (OpenCode / NVIDIA Nemotron) | seat model/quota health monitoring |
 
 All gameplay code, art (drawn in code) and audio (synthesized in code) are
-original to this repository. No API keys or credentials are committed; use
-environment variables for any local tooling secrets.
+original to this repository. No credentials or key material are committed;
+use environment variables for any local tooling.
 
 ## Submission checklist (Ultimate AI Game Hackathon)
 
