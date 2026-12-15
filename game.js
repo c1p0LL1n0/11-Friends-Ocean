@@ -380,6 +380,7 @@
     dialogueOpen = true;
     dialogueFriend = friend;
     focusedFriend = friend;
+    updateHUD(); // HUD hearts/quest row follows the newly focused friend
     el.dlgName.textContent = friend.name;
     el.dlgText.textContent = text;
     if (el.dialoguePortrait) {

@@ -50,6 +50,18 @@ Checklist: `docs/stage1-qa-smoke-checklist.md` (QA, parallel) · Contracts: `doc
 - C1/C3/C4/C5/C7 partial: covered by preserved baseline logic + stub evidence above (taken-flag gating,
   active-only collection, close-without-accept leaves state, reload resets — no save in Stage 1); not each driven explicitly.
 
+## Reviewer rejection fix (task #3, probe B)
+Verdict on `f75cea5`: REJECTED — one blocking defect: opening a dialogue set
+`focusedFriend` but never called `updateHUD()`, so with a second friend the HUD
+label/hearts stayed on the previous friend while their dialogue was open.
+Fix: `showDialogue` now calls `updateHUD()` after setting `focusedFriend`
+(single choke point for auto-open, E/Talk, Accept and Finish paths).
+Re-verification by coder: shipped smoke PASS; probe B replicated with a scratch
+data-only second friend (Testa, palm-rest, +7 reward, 2 items): on Testa auto-open
+HUD switches to Testa, sailing back to Mira switches HUD back on open — PASS.
+Same probe on pre-fix `ba9c3f4` code FAILS at the HUD-label assert (expected
+`Testa`, got `Mira`), confirming the probe catches the defect.
+
 ## Scope fence
 No new islands/friends/content, no new quest types, no save/day-cycle/audio work (Stages 2–6).
 Radii (118/170/190), rewards (+10 pearls, +1 heart), positions and Mira texts preserved.
