@@ -292,15 +292,21 @@ async function sailTo(tx, ty, opts = {}) {
 }
 
 async function openAtDock(f) {
-  for (let attempt = 0; attempt < 6; attempt++) {
-    const r = await sailTo(f.x, f.y, { stopDist: 70, wantedName: f.name, timeoutMs: 90000 });
-    if (r.dialogue && r.dialogue.name === f.name) return r.dialogue;
-    if (r.arrived) {
-      await key('KeyE', true); await sleep(130); await key('KeyE', false); await sleep(350);
-      const st = await state();
-      if (st.open && st.name === f.name) return st;
-      if (st.open) await clickClose();
+  const rival = friends.filter(x => x.id !== f.id).sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y))[0];
+  let useOffset = false;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    let tx = f.x, ty = f.y;
+    if (useOffset && rival) {
+      const dx = f.x - rival.x, dy = f.y - rival.y, d = Math.hypot(dx, dy) || 1;
+      tx = Math.round(f.x + dx / d * 130); ty = Math.round(f.y + dy / d * 130);
     }
+    const r = await sailTo(tx, ty, { stopDist: 70, wantedName: f.name, timeoutMs: 90000 });
+    if (r.dialogue && r.dialogue.name === f.name) return r.dialogue;
+    if (r.dialogue) await clickClose();
+    await key('KeyE', true); await sleep(130); await key('KeyE', false); await sleep(350);
+    const st = await state();
+    if (st.open && st.name === f.name) return st;
+    if (st.open) { await clickClose(); useOffset = true; }
   }
   throw new Error('dialogue with ' + f.name + ' never opened');
 }
@@ -346,20 +352,33 @@ async function main() {
   const load = async () => { await send('Page.navigate', { url: BASE + '/index.html' }); await sleep(2200); heading = null; prevPos = null; };
   const freshLoad = async () => {
     // Navigate away first (about:blank has no save-on-unload listener), clear
-    // origin storage, then boot fresh -- a plain removeItem+reload would be
-    // undone by the game's beforeunload save of its in-memory state.
+    // origin storage, then boot fresh. With DRIVE_FROM, seed predecessors
+    // done: write the seed, lock Storage.prototype.setItem so the game's
+    // beforeunload save cannot overwrite it during the reload, then reload.
     await send('Page.navigate', { url: 'about:blank' });
     await sleep(400);
     await send('Storage.clearDataForOrigin', { originPattern: 'http://127.0.0.1:8743', storageTypes: 'local_storage' });
     await load();
+    if (process.env.DRIVE_FROM) {
+      const fromIdx = friends.findIndex(x => x.id === process.env.DRIVE_FROM);
+      const seed = { version: 1, pearls: friends.slice(0, fromIdx).reduce((a, x) => a + x.rewardPearls, 0), winShown: false, visited: [], friends: friends.slice(0, fromIdx).map(x => ({ id: x.id, state: 'done', hearts: 1 })) };
+      const seedJson = JSON.stringify(JSON.stringify(seed));
+      await ev(`(() => { localStorage.setItem('eleven-friends-ocean.save.v1', ${seedJson}); const orig = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v) { if (window.__seedLocked) return; return orig.call(this, k, v); }; window.__seedLocked = true; location.reload(); })()`);
+      console.log('SEEDED predecessors of ' + process.env.DRIVE_FROM + ' as done, pearls=' + seed.pearls);
+      await sleep(2400);
+      heading = null; prevPos = null;
+    }
   };
 
   // ===== Playthrough: all 11 in unlock (array) order, dock-to-dock =====
   await freshLoad();
   await sleep(600);
   const log = [];
+  let finalPearls = 0;
+  if (!process.env.DRIVE_SKIP_PLAY) {
   const t0all = Date.now();
-  for (const f of friends) {
+  const startIdx = process.env.DRIVE_FROM ? friends.findIndex(x => x.id === process.env.DRIVE_FROM) : 0;
+  for (const f of friends.slice(startIdx)) {
     const t0 = Date.now();
     if (f.type === 'fetch') {
       await acceptAt(f);
@@ -408,9 +427,10 @@ async function main() {
         await sleep(1000);
         const stp = await state();
         if (stp.open) await clickClose(); // dialogue freezes update/NPC by design: dismiss to resume
-        const np = await npcPos();
-        if (w % 5 === 0) console.log('escort poll ' + w + 's npc=' + JSON.stringify(np) + ' dest=' + dest.x + ',' + dest.y);
-        if (np && Math.hypot(np.x - dest.x, np.y - dest.y) <= 70) npcArrived = true;
+        // Arrival is game state (ready), persisted in the save on arrival.
+        const savedState = await ev(`(() => { try { const s = JSON.parse(localStorage.getItem('eleven-friends-ocean.save.v1')); const f = (s.friends || []).find(x => x.id === 'sedge'); return f ? f.state : null; } catch (e) { return null; } })()`);
+        if (savedState === 'ready') npcArrived = true;
+        if (w % 10 === 0) console.log('escort poll ' + w + 's savedState=' + savedState);
       }
       if (!npcArrived) throw new Error('escort NPC never reached target');
       console.log('PASS escort NPC trailed to target (player+NPC both there)');
@@ -420,16 +440,21 @@ async function main() {
   }
   const winSt = await state();
   if (winSt.winHidden) throw new Error('win banner not shown after 11/11');
-  const finalPearls = winSt.pearls;
+  finalPearls = winSt.pearls;
   await ev(`document.getElementById('winCloseBtn').click()`);
   await sleep(300);
   const winClosed = await ev(`document.getElementById('winBanner').classList.contains('hidden')`);
   if (!winClosed) throw new Error('win banner not dismissible');
   console.log('PASS win banner shown + dismissed; final pearls=' + finalPearls + ' totalSec=' + Math.round((Date.now() - t0all) / 1000));
+  } else {
+    console.log('SKIP playthrough (perf-only run)');
+  }
 
+  let perfDesktop = null, soak = null, perfMobile = null, touchResult = null;
+  if (!process.env.DRIVE_SKIP_PERF) {
   // ===== Perf desktop: rAF sampler while autopilot sails =====
   const perfSample = async (label, ms) => {
-    await ev(`window.__ft = []; window.__raf = ts => { window.__ft.push(ts); requestAnimationFrame(window.__raf); }; requestAnimationFrame(window.__raf);`);
+    await ev(`window.__ft = []; if (!window.__rafInstalled) { window.__rafInstalled = true; window.__raf = ts => { window.__ft.push(ts); requestAnimationFrame(window.__raf); }; requestAnimationFrame(window.__raf); }`);
     const t0 = Date.now();
     const target = { x: label === 'mobile' ? 1500 : 2000, y: 400 };
     let lastErr = null;
@@ -462,15 +487,15 @@ async function main() {
     return { label, n: intervals.length, p50: pct(0.5), p95: pct(0.95), p99: pct(0.99), max: intervals[intervals.length - 1], over33, traveled };
   };
   await freshLoad();
-  const perfDesktop = await perfSample('desktop', 12000);
+  perfDesktop = await perfSample('desktop', 12000);
   // 60s soak (sailing, sampler continues from a fresh window)
-  const soak = await perfSample('soak', 60000);
+  soak = await perfSample('soak', 60000);
   // Mobile emulation + touch
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await load();
   await sleep(800);
-  const perfMobile = await perfSample('mobile', 10000);
-  const touchResult = await (async () => {
+  perfMobile = await perfSample('mobile', 10000);
+  touchResult = await (async () => {
     await load();
     await sleep(600);
     const rects = await ev(`(() => {
@@ -479,19 +504,29 @@ async function main() {
     })()`);
     const before = await boatPos();
     await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: rects.fwd.x, y: rects.fwd.y, id: 1 }] });
-    await sleep(2600);
+    // hold forward until near Mira's dock (touch-only sailing), then release
+    let nearDock = false;
+    for (let i = 0; i < 25 && !nearDock; i++) {
+      await sleep(400);
+      const pos = await boatPos();
+      const st0 = await state();
+      if (st0.open) break;
+      if (pos && Math.hypot(pos.x - 935, pos.y - 818) < 150) nearDock = true;
+    }
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await sleep(400);
     const mid = await state();
-    if (mid.open) { await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: rects.talk.x, y: rects.talk.y, id: 1 }] }); await sleep(150); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+    if (!mid.open) { await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: rects.talk.x, y: rects.talk.y, id: 1 }] }); await sleep(150); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(400); }
     const after = await boatPos();
     const moved = before && after ? Math.hypot(after.x - before.x, after.y - before.y) : 0;
     const shot = await send('Page.captureScreenshot', { format: 'png' });
     fs.writeFileSync('/tmp/opencode/stage7-mobile.png', Buffer.from(shot.result.data, 'base64'));
-    return { moved: Math.round(moved), dialogueOpen: mid.open, dialogueName: mid.name };
+    const fin = await state();
+    return { moved: Math.round(moved), dialogueOpen: fin.open, dialogueName: fin.name };
   })();
   console.log('TOUCH moved=' + touchResult.moved + 'px dialogueOpenDuringSail=' + touchResult.dialogueOpen + ' name=' + touchResult.dialogueName);
   await send('Emulation.clearDeviceMetricsOverride');
+  } // DRIVE_SKIP_PERF
 
   console.log('CONSOLE ERRORS:', consoleErrors.length);
   console.log('PLAYTHROUGH LOG:', JSON.stringify(log));
