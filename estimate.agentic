@@ -56,6 +56,12 @@ ROLE watcher TITLE "Seat Watcher" SEAT @42viri/watcher SKILLS devops-engineer
   OUTPUTS health-report
 END
 
+ROLE visualizer TITLE "Scene Visualizer (prompt builder)" SEAT none SKILLS product-designer,frontend-engineer
+  OWNS prompt-built graphic scene specs (palettes, landmark silhouettes, props, light) as code-drawable vector parameters, screenshot review
+  INPUTS GAME.md,screenshots
+  OUTPUTS scene-specs,palette
+END
+
 # STAGE 1 est: 3-4h - refactor single hardcoded friend/islands/questPearls into data-driven
 #   friends[] + islands[] + per-friend quest state machine; generic hearts HUD.
 STAGE 1 SPEC /goinfre/ihavauch/eleven-friends-ocean/GAME.md FOLDER .
@@ -130,12 +136,25 @@ STAGE 8 SPEC /goinfre/ihavauch/eleven-friends-ocean/README.md FOLDER .
   FREEZE .
 END
 
+# STAGE 9 est: 10-20h POST-SUBMISSION artistic upgrade (operator slogan: make the impossible, a game of life):
+#   visualizer prompt-builds graphic scenes as vector specs -> coder implements canvas drawing params;
+#   optional model-generated raster key-art/portraits ONLY as committed assets with provenance
+#   (model/prompt/date in ASSETS.md) if hackathon rules allow; screenshot-diff gate by reviewer.
+#   Not a 3D pivot: 2D engine retained. Never displaces Stage 7/8 or the 2027-01-31 submission.
+STAGE 9 SPEC /goinfre/ihavauch/eleven-friends-ocean/GAME.md FOLDER .
+  BUILDER coder
+  VERIFIER reviewer
+  GATE verifier-accept
+  FREEZE .
+END
+
 HANDOFF planner -> coder WITH spec,tasks
 HANDOFF coder -> planner WITH commit,evidence
 HANDOFF planner -> reviewer WITH commit,spec,evidence
 HANDOFF reviewer -> planner WITH verdict
 HANDOFF visionary -> planner WITH brief,priorities
 HANDOFF designer -> coder WITH flow-notes,state-list
+HANDOFF visualizer -> coder WITH scene-specs,palette
 HANDOFF architect -> planner WITH design-notes,risk-list
 PARALLEL reviewer WHILE coder checks
 PARALLEL designer WHILE coder content

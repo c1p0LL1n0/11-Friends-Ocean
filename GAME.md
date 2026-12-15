@@ -1,5 +1,11 @@
 # 11 Friends Ocean — game design brief
 
+> **Слоган: «Сделать невозможное — игру жизни».** Художественный шедевр — Stage 9
+> в `estimate.agentic` (после подачи): visualizer по промптам строит графические
+> сцены векторными параметрами для canvas-кода, coder реализует, reviewer гейтит
+> скриншотами. Растровые генерации моделей — только закоммиченными ассетами
+> с провенансом (модель/промпт/дата в ASSETS.md), если правила хакатона позволяют.
+
 A browser open-world ocean adventure, GTA-inspired in freedom and attitude
 (original code, art, names and music only — no assets from any existing game).
 
