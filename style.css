@@ -158,6 +158,21 @@ button:active { background: #ffe1ad; }
 #dialogueButtons { display: flex; gap: 8px; flex-wrap: wrap; }
 #dialogueButtons button.primary { background: #ffb85c; }
 
+/* ---------- Win banner (all friends done, shown once) ---------- */
+#winBanner {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 40, 58, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 35;
+}
+
+.win-card { text-align: center; }
+.win-card h2 { margin-top: 0; color: #0b5e7a; }
+.win-card p { margin: 0 0 14px; font-size: 15px; line-height: 1.45; }
+
 /* ---------- Pause / help overlay ---------- */
 #overlay {
   position: fixed;

@@ -120,7 +120,8 @@
         active: "Any shells yet? You've found {got} of {total} {itemName}. Check the minimap — violet dots, Captain.",
         ready: "Both {totalWord} {itemName}! Feel that? Tide's turning kind today. Come and claim your reward.",
         finished: "There you are — {rewardPearls} pearls for honest work, and Pell's thanks besides. Fair winds, Captain!",
-        farewell: "{name} waves from the dock. 'Mind the tide, Captain — it minds you.'"
+        farewell: "{name} waves from the dock. 'Mind the tide, Captain — it minds you.'",
+        locked: "{name} is mending nets round the point — finish the last quest on the chain and Pell will have time for you, Captain."
       }
     },
     {
@@ -154,7 +155,8 @@
         active: "Lamp oil aboard, Captain — {got} of {total} deliveries made. Lagoon Isle, gold marker. The light thanks you.",
         ready: "Lamp oil delivered — Marisol sends her thanks by gull. Come and finish, keeper's honour, Captain!",
         finished: "Brilliant — {rewardPearls} pearls, and a heart from the keeper. The light will remember you, Captain.",
-        farewell: "{name} waves from the lighthouse door. 'Keep a light on for friends!'"
+        farewell: "{name} waves from the lighthouse door. 'Keep a light on for friends!'",
+        locked: "{name}'s light is lit, but the keeper is busy — finish the previous quest and Lumen will see you."
       }
     },
     {
@@ -188,7 +190,8 @@
         active: "How is the reef treating you? {got} of {total} {itemName} home. Violet markers, Captain — soft fins.",
         ready: "All {totalWord} {itemName}! Look at them glow. Come to my dock, Captain, and claim your reward.",
         finished: "Perfect cuttings, every one — {rewardPearls} pearls and the reef's thanks, Captain.",
-        farewell: "{name} waves from the reef edge. 'Grow gently, Captain!'"
+        farewell: "{name} waves from the reef edge. 'Grow gently, Captain!'",
+        locked: "{name} is pruning the reef — one visit at a time, Captain. Finish the last quest first."
       }
     },
     {
@@ -222,7 +225,8 @@
         active: "Biscuits aboard: {got} of {total} deliveries made. Windsong Isle, gold marker — no nibbling.",
         ready: "Delivered and delicious, Wren says by chorus. Come and finish, Captain!",
         finished: "Crumb-perfect work — {rewardPearls} pearls and a baker's heart, Captain. Mind the turtles on your way out.",
-        farewell: "{name} waves with a flour-dusted hand. 'Fair winds and full sails, Captain!'"
+        farewell: "{name} waves with a flour-dusted hand. 'Fair winds and full sails, Captain!'",
+        locked: "{name} is up to her elbows in dough — finish the previous quest and Tamsin will look up."
       }
     },
     {
@@ -260,7 +264,8 @@
         active: "Rings: {got} of {total}. Next ring glows violet — chase it, Captain!",
         ready: "All {totalWord} rings flown and the clock beaten! The isle hums your name. Finish at my dock, Captain!",
         finished: "Music restored, Captain — {rewardPearls} pearls and a tune in your honour. Sail on the wind!",
-        farewell: "{name} waves from the tower. 'May the wind always know your name!'"
+        farewell: "{name} waves from the tower. 'May the wind always know your name!'",
+        locked: "{name} is tuning chimes somewhere windy — finish the last quest and follow the sound."
       }
     },
     {
@@ -294,7 +299,8 @@
         active: "Teacup aboard: {got} of {total} deliveries made. Northlight Cay, gold marker. Careful with the swell.",
         ready: "Delivered intact — Elio sends a poem by gull. Dock and let's settle, Captain.",
         finished: "A pleasure doing honest business — {rewardPearls} pearls and a smuggler's handshake, Captain.",
-        farewell: "{name} waves from the crate stack. 'Fair winds, Captain. Remember: tea, not trouble.'"
+        farewell: "{name} waves from the crate stack. 'Fair winds, Captain. Remember: tea, not trouble.'",
+        locked: "{name} shakes his head with a grin — no trade until the last job is done, Captain."
       }
     },
     {
@@ -330,7 +336,8 @@
         active: "Charted so far: {got} of {total} spots. The rest bob at violet markers.",
         ready: "All three spots charted and sung! Come and finish, Captain.",
         finished: "You smell of rain and good deeds — {rewardPearls} pearls and a song is yours, Captain.",
-        farewell: "{name} waves from the ferry. 'Calm crossing, Captain!'"
+        farewell: "{name} waves from the ferry. 'Calm crossing, Captain!'",
+        locked: "{name} hums past in her ferry — catch her after the previous quest, Captain."
       }
     },
     {
@@ -366,6 +373,7 @@
         active: "Escorting: {npcName} follows your wake to Lagoon Isle. Stay close, Captain — {got} of {total} journey made.",
         ready: "Home safe and sound, skiff and Sedge! Dock and finish, Captain — I've a fan to award you.",
         farewell: "{name} waves. 'Mine! Mine! — I mean, fair winds, Captain!'",
+        locked: "{name} is counting gulls — finish the last quest and Sedge will count you in.",
         finished: "Fine fanning weather ahead — {rewardPearls} pearls and Sedge's finest regards, Captain."
       }
     },
@@ -402,7 +410,8 @@
         active: "Catalogued: {got} of {total} spots. The remaining markers glow violet.",
         ready: "All three spots charted. The stones approve, Captain. Dock, please.",
         finished: "Exquisite work — {rewardPearls} pearls and the archive's gratitude, Captain.",
-        farewell: "{name} waves from the columns. 'Read the wind well, Captain.'"
+        farewell: "{name} waves from the columns. 'Read the wind well, Captain.'",
+        locked: "{name} is reading stones — the archive opens after the previous quest, Captain."
       }
     },
     {
@@ -439,7 +448,8 @@
         active: "Rings: {got} of {total}. The sky-marked ring glows violet — chase it!",
         ready: "All {totalWord} rings flown before the lights faded! Dock and finish, Captain.",
         finished: "Written in the stars: {rewardPearls} pearls, and my heart among them, Captain.",
-        farewell: "{name} waves under the aurora. 'Clear skies, Captain!'"
+        farewell: "{name} waves under the aurora. 'Clear skies, Captain!'",
+        locked: "{name} is watching the sky — finish the last quest and Elio will look up, Captain."
       }
     }
   ];
@@ -511,6 +521,7 @@
     quest: document.getElementById('questText'),
     hint: document.getElementById('hintText'),
     dialogue: document.getElementById('dialogue'),
+    winBanner: document.getElementById('winBanner'),
     dialoguePortrait: document.getElementById('dialoguePortrait'),
     dlgName: document.getElementById('dialogueName'),
     dlgText: document.getElementById('dialogueText'),
@@ -573,8 +584,23 @@
   // Quest state machine transitions (per friend, forward-only, guarded):
   // notMet --startQuest--> active --type progress complete--> ready
   // --completeQuest--> done. Each returns false as a no-op in a wrong state.
+  // Unlock order = friends[] order: a friend can be accepted only once
+  // their predecessor in the array is done (index 0 is always unlocked).
+  function isLocked(friend) {
+    var idx = friends.indexOf(friend);
+    return idx > 0 && friends[idx - 1].state !== 'done';
+  }
+
+  function currentTargetFriend() {
+    for (var i = 0; i < friends.length; i++) {
+      if (friends[i].state !== 'done') return friends[i];
+    }
+    return null;
+  }
+
   function startQuest(friend) {
     if (friend.state !== 'notMet') return false;
+    if (isLocked(friend)) return false;
     var q = friend.quest;
     if (q.type === 'deliver') {
       if (cargoUsedCount() >= CARGO_CAPACITY) return false; // hold full: stays notMet
@@ -587,6 +613,7 @@
       spawnEscort(friend);
     }
     friend.state = 'active';
+    saveGame();
     return true;
   }
 
@@ -594,6 +621,7 @@
     if (friend.quest.type !== 'fetch' || friend.state !== 'active' || item.taken) return false;
     item.taken = true;
     if (questGotCount(friend) >= questTotal(friend)) friend.state = 'ready';
+    saveGame();
     return true;
   }
 
@@ -604,6 +632,7 @@
     q.loaded = false;
     q.delivered = true;
     friend.state = 'ready';
+    saveGame();
     return true;
   }
 
@@ -616,6 +645,7 @@
     if (distTo(boat.x, boat.y, ring.x, ring.y) >= q.ringRadius) return false;
     q.raceIndex++;
     if (q.raceIndex >= q.rings.length) friend.state = 'ready';
+    saveGame();
     return true;
   }
 
@@ -625,6 +655,7 @@
     if (q.type !== 'explore' || friend.state !== 'active' || wp.taken) return false;
     wp.taken = true;
     if (questProgress(friend).got >= q.waypoints.length) friend.state = 'ready';
+    saveGame();
     return true;
   }
 
@@ -637,6 +668,8 @@
     }
     friend.hearts += friend.quest.rewardHearts;
     pearlCount += friend.quest.rewardPearls;
+    saveGame();
+    checkWin();
     return true;
   }
 
@@ -692,8 +725,112 @@
       q.arrived = true;
       friend.state = 'ready';
       addFloater(q.target.x, q.target.y - 44, 'Escort arrived!', '#7bf1a8');
+      saveGame();
       updateHUD();
     }
+  }
+
+  /* ---------------- Save / load (localStorage, versioned) ---------------- */
+  var SAVE_KEY = 'eleven-friends-ocean.save.v1';
+  var winShown = false;
+
+  function storageOrNull() {
+    try { return window.localStorage || null; } catch (err) { return null; }
+  }
+
+  function saveGame() {
+    var store = storageOrNull();
+    if (!store) return;
+    try {
+      var data = { version: 1, pearls: pearlCount, winShown: winShown, visited: [], friends: [] };
+      var i, f;
+      for (i = 0; i < islands.length; i++) {
+        if (islands[i].visited) data.visited.push(islands[i].id);
+      }
+      for (i = 0; i < friends.length; i++) {
+        f = friends[i];
+        var entry = { id: f.id, state: f.state, hearts: f.hearts };
+        var qq = f.quest;
+        if (qq.type === 'fetch') {
+          entry.itemsTaken = qq.items.map(function (it) { return !!it.taken; });
+        } else if (qq.type === 'deliver') {
+          entry.loaded = !!qq.loaded;
+          entry.delivered = !!qq.delivered;
+        } else if (qq.type === 'race') {
+          entry.raceIndex = qq.raceIndex || 0;
+        } else if (qq.type === 'explore') {
+          entry.waypointsTaken = qq.waypoints.map(function (w) { return !!w.taken; });
+        } else if (qq.type === 'escort') {
+          entry.arrived = !!qq.arrived;
+        }
+        data.friends.push(entry);
+      }
+      store.setItem(SAVE_KEY, JSON.stringify(data));
+    } catch (err) { /* storage unavailable/full: play continues unsaved */ }
+  }
+
+  function loadGame() {
+    var store = storageOrNull();
+    if (!store) return;
+    try {
+      var raw = store.getItem(SAVE_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data || data.version !== 1 || !Array.isArray(data.friends)) return; // corrupt: defaults
+      if (typeof data.pearls === 'number' && data.pearls >= 0) pearlCount = Math.floor(data.pearls);
+      winShown = !!data.winShown;
+      var i, f, sv;
+      if (Array.isArray(data.visited)) {
+        for (i = 0; i < data.visited.length; i++) {
+          var isl = islandById(data.visited[i]);
+          if (isl) isl.visited = true;
+        }
+      }
+      for (i = 0; i < friends.length; i++) {
+        f = friends[i];
+        sv = null;
+        for (var j = 0; j < data.friends.length; j++) {
+          if (data.friends[j] && data.friends[j].id === f.id) { sv = data.friends[j]; break; }
+        }
+        if (!sv) continue;
+        if (['notMet', 'active', 'ready', 'done'].indexOf(sv.state) >= 0) f.state = sv.state;
+        if (typeof sv.hearts === 'number') f.hearts = Math.max(0, Math.min(3, Math.floor(sv.hearts)));
+        var qq = f.quest;
+        if (qq.type === 'fetch' && Array.isArray(sv.itemsTaken) && sv.itemsTaken.length === qq.items.length) {
+          for (var k = 0; k < qq.items.length; k++) qq.items[k].taken = sv.itemsTaken[k] === true;
+        } else if (qq.type === 'deliver') {
+          qq.delivered = sv.delivered === true;
+          qq.loaded = sv.loaded === true && f.state === 'active';
+        } else if (qq.type === 'race') {
+          qq.raceIndex = Math.max(0, Math.min(qq.rings.length, Math.floor(sv.raceIndex) || 0));
+          qq.raceTime = 0;
+        } else if (qq.type === 'explore' && Array.isArray(sv.waypointsTaken) && sv.waypointsTaken.length === qq.waypoints.length) {
+          for (var w2 = 0; w2 < qq.waypoints.length; w2++) qq.waypoints[w2].taken = sv.waypointsTaken[w2] === true;
+        } else if (qq.type === 'escort') {
+          qq.arrived = sv.arrived === true;
+          if (f.state === 'active') spawnEscort(f);
+        }
+      }
+      // Enforce cargo capacity even for crafted saves (first loaded win).
+      var loadedCount = 0;
+      for (i = 0; i < friends.length; i++) {
+        if (friends[i].quest.type === 'deliver' && friends[i].quest.loaded) {
+          loadedCount++;
+          if (loadedCount > CARGO_CAPACITY) friends[i].quest.loaded = false;
+        }
+      }
+    } catch (err) { /* corrupt save: keep defaults */ }
+  }
+
+  // Win state: banner once when every friend is done; free sail continues.
+  function checkWin() {
+    if (winShown) return;
+    for (var i = 0; i < friends.length; i++) {
+      if (friends[i].state !== 'done') return;
+    }
+    winShown = true;
+    if (el.winBanner) el.winBanner.classList.remove('hidden');
+    saveGame();
   }
 
   // Fill {placeholder}s in a friend's dialogue template from their own data.
@@ -959,7 +1096,9 @@
   function openDialogue(friend) {
     ensureAudio();
     focusedFriend = friend;
-    if (friend.state === 'notMet') {
+    if (friend.state === 'notMet' && isLocked(friend)) {
+      showDialogue(friend, fillText(friend.lines.locked || "{name} is not ready yet — finish the previous quest first.", friend), [closeBtn]);
+    } else if (friend.state === 'notMet') {
       showDialogue(friend, fillText(friend.lines.greeting, friend), [
         {
           label: 'Accept quest', primary: true,
@@ -1019,14 +1158,47 @@
   }
 
   /* ---------------- Physics ---------------- */
+  // Weather gusts: soft 6s episodes every 25s swing the wind and fill the
+  // sail a little harder. No damage — speed only. The compass arrow draws
+  // windAngle(), so gusts show there automatically.
+  function gustStrength() {
+    var c = time % 25;
+    return c < 6 ? Math.sin((c / 6) * Math.PI) : 0;
+  }
+
   function windAngle() {
-    return -0.7 + Math.sin(time * 0.05) * 0.45; // wind blows TOWARD this angle
+    var base = -0.7 + Math.sin(time * 0.05) * 0.45; // wind blows TOWARD this angle
+    return base + Math.sin(time * 0.11) * 0.9 * gustStrength();
   }
 
   function windFactor(angle) {
     var w = windAngle();
     var dot = Math.cos(angle) * Math.cos(w) + Math.sin(angle) * Math.sin(w);
-    return 0.68 + 0.42 * ((dot + 1) / 2); // 0.68 upwind .. 1.10 downwind
+    var base = 0.68 + 0.42 * ((dot + 1) / 2); // 0.68 upwind .. 1.10 downwind
+    return base * (1 + 0.25 * gustStrength());
+  }
+
+  // Day cycle (tint only): 120s period — dawn / day / dusk phases with
+  // smooth interpolation between phase tints.
+  var DAY_PERIOD = 120;
+  var DAY_KEYS = [
+    { f: 0, c: [255, 150, 70, 0.16] },
+    { f: 1 / 3, c: [255, 255, 255, 0] },
+    { f: 2 / 3, c: [70, 50, 140, 0.20] },
+    { f: 1, c: [255, 150, 70, 0.16] }
+  ];
+
+  function dayTintColor() {
+    var f = ((time % DAY_PERIOD) + DAY_PERIOD) % DAY_PERIOD / DAY_PERIOD;
+    var i = 0;
+    while (i < DAY_KEYS.length - 2 && f > DAY_KEYS[i + 1].f) i++;
+    var a = DAY_KEYS[i], b = DAY_KEYS[i + 1];
+    var t = (f - a.f) / Math.max(0.0001, b.f - a.f);
+    var r = Math.round(a.c[0] + (b.c[0] - a.c[0]) * t);
+    var g = Math.round(a.c[1] + (b.c[1] - a.c[1]) * t);
+    var bl = Math.round(a.c[2] + (b.c[2] - a.c[2]) * t);
+    var al = a.c[3] + (b.c[3] - a.c[3]) * t;
+    return 'rgba(' + r + ',' + g + ',' + bl + ',' + al.toFixed(3) + ')';
   }
 
   function update(dt) {
@@ -1113,6 +1285,7 @@
       var vdx = (boat.x - visl.x) / visl.rx, vdy = (boat.y - visl.y) / visl.ry;
       if (vdx * vdx + vdy * vdy < 2.25) { // normalized distance < 1.5
         visl.visited = true;
+        saveGame();
         addFloater(visl.x, visl.y - visl.ry - 14, 'Charted: ' + visl.name, '#ffd166');
       }
     }
@@ -1134,6 +1307,7 @@
       if (distTo(boat.x, boat.y, pr.x, pr.y) < boat.radius + 14) {
         pr.taken = true;
         pearlCount++;
+        saveGame();
         sndPickup();
         burst(pr.x, pr.y, '#ffe9f4', 8);
         addFloater(pr.x, pr.y - 18, '+1 pearl', '#ffffff');
@@ -1175,6 +1349,7 @@
           tq.raceIndex = 0;
           tq.raceTime = 0;
           addFloater(boat.x, boat.y - 30, 'Time! Race restarted', '#ffffff');
+          saveGame();
           sndClick();
           updateHUD();
         } else if (advanceRaceRing(tf)) {
@@ -1630,7 +1805,8 @@
     for (var p = 0; p < pearls.length; p++) {
       if (!pearls[p].taken) drawPearl(pearls[p].x, pearls[p].y, 8, pearls[p].phase, false);
     }
-    // quest items + beacons, per friend
+    // quest items + beacons, per friend (gold beacon: current target only)
+    var targetFriend = currentTargetFriend();
     for (var ff = 0; ff < friends.length; ff++) {
       var owner2 = friends[ff];
       for (var q = 0; q < owner2.quest.items.length; q++) {
@@ -1639,7 +1815,7 @@
         drawPearl(qp.x, qp.y, 13, qp.phase, true);
         if (owner2.state === 'active') drawBeacon(qp.x, qp.y, '#c77dff');
       }
-      if (owner2.state === 'notMet' || owner2.state === 'ready') {
+      if (owner2 === targetFriend && (owner2.state === 'notMet' || owner2.state === 'ready')) {
         drawBeacon(owner2.x, owner2.y - 20, '#ffb703');
       }
     }
@@ -1702,6 +1878,10 @@
     ctx.globalAlpha = 1;
 
     ctx.restore();
+
+    // Day-cycle tint overlay (world canvas only; minimap/compass unaffected).
+    ctx.fillStyle = dayTintColor();
+    ctx.fillRect(0, 0, viewW, viewH);
 
     drawMinimap();
     drawCompass();
@@ -1860,6 +2040,16 @@
   }
   window.addEventListener('resize', resize);
   resize();
+
+  loadGame();
+  checkWin();
+  window.addEventListener('beforeunload', saveGame);
+  var winCloseBtn = document.getElementById('winCloseBtn');
+  if (winCloseBtn) {
+    winCloseBtn.addEventListener('click', function () {
+      if (el.winBanner) el.winBanner.classList.add('hidden');
+    });
+  }
 
   updateHUD();
 

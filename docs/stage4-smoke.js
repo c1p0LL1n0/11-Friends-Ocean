@@ -353,152 +353,115 @@ assert.strictEqual(friendDots.length, 11, 'minimap friend markers = 11, got ' + 
 assert.strictEqual(getEl('friendLabel').textContent, 'Mira', 'initial focused HUD Mira');
 console.log('PASS runtime: 11 minimap friend markers, initial HUD regression OK');
 
-// ---- FETCH x3 (Mira, Pell, Coralie retained) ----
-completeFetch(friendById.mira);
-completeFetch(friendById.pell);
-completeFetch(friendById.coralie);
-
-// ---- DELIVER capacity sequence: Lumen + Tamsin load (2/2), Rook blocked ----
-acceptFriend(friendById.lumen, /Lamp Oil/);
-assert.ok(cargoVisible() && cargoEl().textContent.includes('Lamp Oil') && cargoEl().textContent.includes('(1/2'), 'cargo 1/2 after Lumen accept: ' + cargoEl().textContent);
-assert.ok(getEl('questText').textContent.includes('deliver Lamp Oil to Lagoon Isle'), 'deliver HUD line Lumen');
-closeDialogueUI();
-acceptFriend(friendById.tamsin, /Sea Biscuits/);
-assert.ok(cargoVisible() && cargoEl().textContent.includes('(2/2'), 'cargo 2/2 after Tamsin accept: ' + cargoEl().textContent);
-closeDialogueUI();
-openFriendDialogue(friendById.rook);
-primaryButton().click(); // try Accept with full hold
-stepFrames(2);
-assert.strictEqual(getEl('questText').textContent, "Sail to Rook's dock (gold marker) to meet your first friend.", 'Rook blocked: still notMet');
-assert.ok(mainCtx.texts.includes('Cargo hold full (2/2)'), 'hold-full floater shown');
-closeDialogueUI();
-console.log('PASS deliver capacity: 2/2 loaded, third Accept blocked hold-full');
-// Wrong-dock check for Lumen: sail to Coralie dock (wrong dest), cargo stays.
-sailToPoint(friendById.lumen, friendById.coralie, 'wrong dock visit (Coralie) with Lamp Oil');
-assert.ok(!mainCtx.texts.includes('Delivered: Lamp Oil'), 'wrong dock does not deliver');
-// Deliver Tamsin first (short leg south to Windsong), finish at giver.
-restartRecords();
-sailToPoint(friendById.tamsin, friendById.wren, 'deliver Sea Biscuits to Windsong');
-assert.ok(mainCtx.texts.includes('Delivered: Sea Biscuits'), 'Tamsin delivered floater');
-finishAtGiver(friendById.tamsin);
-// Rook accept now works (slot freed by Tamsin delivery; Lumen still aboard).
-acceptFriend(friendById.rook, /Jade Teacup/);
-assert.ok(cargoVisible() && cargoEl().textContent.includes('Jade Teacup') && cargoEl().textContent.includes('(2/2'), 'cargo 2/2 after Rook accept (Lumen+Rook): ' + cargoEl().textContent);
-closeDialogueUI();
-// Deliver Lumen to Lagoon (Marisol dock), then finish at giver.
-restartRecords();
-sailToPoint(friendById.lumen, friendById.marisol, 'deliver Lamp Oil to Lagoon');
-assert.ok(mainCtx.texts.includes('Delivered: Lamp Oil'), 'Lumen delivered floater');
-finishAtGiver(friendById.lumen);
-// Deliver Rook to Northlight (Elio dock), finish at giver.
-restartRecords();
-sailToPoint(friendById.rook, friendById.elio, 'deliver Jade Teacup to Northlight');
-assert.ok(mainCtx.texts.includes('Delivered: Jade Teacup'), 'Rook delivered floater');
-finishAtGiver(friendById.rook);
-
-// ---- RACE Wren: order guard, timer ticks, expiry restart, then complete ----
-acceptFriend(friendById.wren, /rings/);
-assert.ok(timerVisible() && /Race time:/.test(timerEl().textContent), 'timer visible after accept: ' + timerEl().textContent);
-assert.ok(getEl('questText').textContent.includes('race rings 0/4'), 'race HUD 0/4');
-closeDialogueUI();
-const t0 = parseFloat((timerEl().textContent.match(/([\d.]+)s/) || [])[1]);
-stepFrames(180);
-const t1 = parseFloat((timerEl().textContent.match(/([\d.]+)s/) || [])[1]);
-assert.ok(t1 > t0 + 1, 'timer counts while sailing (' + t0 + ' -> ' + t1 + ')');
-restartRecords();
-sailToPoint(friendById.wren, friendById.wren.rings[1], 'out-of-order ring 2 first', 38);
-assert.ok(!mainCtx.texts.includes('Ring 1/4'), 'out-of-order ring does not advance');
-// Expiry: idle-wait past limit (timer runs in update while active).
-restartRecords();
-stepFrames(60 * 95);
-assert.ok(mainCtx.texts.includes('Time! Race restarted'), 'expiry restart floater');
-assert.ok(timerVisible(), 'timer still showing after restart');
-for (let k = 0; k < friendById.wren.rings.length; k++) {
-  sailToPoint(friendById.wren, friendById.wren.rings[k], 'wren ring ' + (k + 1), 38);
-  assert.ok(mainCtx.texts.includes('Ring ' + (k + 1) + '/4'), 'wren ring floater ' + (k + 1));
+// ---- Array-order tour (unlock order = friends[] order) ----
+function completeDeliver(f) {
+  acceptFriend(f, new RegExp(f.cargoName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.ok(cargoVisible() && cargoEl().textContent.includes(f.cargoName), 'cargo loaded HUD for ' + f.id + ': ' + cargoEl().textContent);
+  assert.ok(getEl('questText').textContent.includes('deliver ' + f.cargoName + ' to '), 'deliver HUD line ' + f.id);
+  closeDialogueUI();
+  const destFriend = friendsParsed.find(x => x.islandId === f.destIslandId);
+  restartRecords();
+  sailToPoint(f, friendById.mira, 'wrong dock visit (Mira) with ' + f.cargoName);
+  assert.ok(!mainCtx.texts.includes('Delivered: ' + f.cargoName), 'wrong dock does not deliver ' + f.id);
+  sailToPoint(f, destFriend, 'deliver ' + f.cargoName + ' for ' + f.id);
+  assert.ok(mainCtx.texts.includes('Delivered: ' + f.cargoName), 'delivered floater ' + f.id);
+  finishAtGiver(f);
 }
-finishAtGiver(friendById.wren);
-// ---- RACE Elio straightforward ----
-acceptFriend(friendById.elio, /rings/);
-assert.ok(timerVisible(), 'elio timer visible');
-closeDialogueUI();
-restartRecords();
-for (let k = 0; k < friendById.elio.rings.length; k++) {
-  sailToPoint(friendById.elio, friendById.elio.rings[k], 'elio ring ' + (k + 1), 38);
-  assert.ok(mainCtx.texts.includes('Ring ' + (k + 1) + '/3'), 'elio ring floater ' + (k + 1));
+function completeRace(f, withExpiry) {
+  acceptFriend(f, /rings/);
+  assert.ok(timerVisible() && /Race time:/.test(timerEl().textContent), 'timer visible after accept: ' + timerEl().textContent);
+  assert.ok(getEl('questText').textContent.includes('race rings 0/' + f.rings.length), 'race HUD 0/' + f.rings.length);
+  closeDialogueUI();
+  if (withExpiry) {
+    const t0 = parseFloat((timerEl().textContent.match(/([\d.]+)s/) || [])[1]);
+    stepFrames(180);
+    const t1 = parseFloat((timerEl().textContent.match(/([\d.]+)s/) || [])[1]);
+    assert.ok(t1 > t0 + 1, 'timer counts while sailing (' + t0 + ' -> ' + t1 + ')');
+    restartRecords();
+    sailToPoint(f, f.rings[1], 'out-of-order ring 2 first', 38);
+    assert.ok(!mainCtx.texts.includes('Ring 1/' + f.rings.length), 'out-of-order ring does not advance');
+    restartRecords();
+    stepFrames(60 * 95);
+    assert.ok(mainCtx.texts.includes('Time! Race restarted'), 'expiry restart floater');
+    assert.ok(timerVisible(), 'timer still showing after restart');
+  }
+  restartRecords();
+  for (let k = 0; k < f.rings.length; k++) {
+    sailToPoint(f, f.rings[k], f.id + ' ring ' + (k + 1), 38);
+    assert.ok(mainCtx.texts.includes('Ring ' + (k + 1) + '/' + f.rings.length), f.id + ' ring floater ' + (k + 1));
+  }
+  finishAtGiver(f);
 }
-finishAtGiver(friendById.elio);
-
-// ---- EXPLORE Marisol: pre-accept guard + any-order visits ----
-sailToPoint(friendById.marisol, friendById.marisol.waypoints[0], 'pre-accept waypoint visit');
-assert.ok(!mainCtx.texts.includes('Waypoint 1/3'), 'pre-accept visit counts nothing');
-acceptFriend(friendById.marisol, /chart/);
-assert.ok(getEl('questText').textContent.includes('chart waypoints 0/3'), 'explore HUD 0/3 after accept');
-closeDialogueUI();
-restartRecords();
-let expCount = 0;
-for (const wi of [2, 0, 1]) {
-  sailToPoint(friendById.marisol, friendById.marisol.waypoints[wi], 'marisol waypoint ' + wi);
-  expCount++;
-  assert.ok(mainCtx.texts.includes('Waypoint ' + expCount + '/3'), 'explore progress ' + expCount + '/3 any-order');
+function completeExplore(f, preAccept) {
+  if (preAccept) {
+    restartRecords();
+    sailToPoint(f, f.waypoints[0], 'pre-accept waypoint visit ' + f.id);
+    assert.ok(!mainCtx.texts.includes('Waypoint 1/3'), 'pre-accept visit counts nothing');
+  }
+  acceptFriend(f, /chart|marked spots/);
+  assert.ok(getEl('questText').textContent.includes('chart waypoints 0/3'), 'explore HUD 0/3 ' + f.id);
+  closeDialogueUI();
+  restartRecords();
+  const order = f.id === 'marisol' ? [2, 0, 1] : [0, 1, 2];
+  let n = 0;
+  for (const wi of order) {
+    sailToPoint(f, f.waypoints[wi], f.id + ' waypoint ' + wi);
+    n++;
+    assert.ok(mainCtx.texts.includes('Waypoint ' + n + '/3'), f.id + ' progress ' + n + '/3');
+  }
+  finishAtGiver(f);
 }
-finishAtGiver(friendById.marisol);
-// ---- EXPLORE Vera straightforward ----
-sailToSafe(950, 1580, () => distTo(950, 1580) < 70, 'south channel waypoint'); // approach Vera from open water
-stepFrames(3);
-acceptFriend(friendById.vera, /chart|marked spots/);
-closeDialogueUI();
-restartRecords();
-for (let k = 0; k < 3; k++) {
-  sailToPoint(friendById.vera, friendById.vera.waypoints[k], 'vera waypoint ' + k);
-  assert.ok(mainCtx.texts.includes('Waypoint ' + (k + 1) + '/3'), 'vera progress ' + (k + 1));
-}
-finishAtGiver(friendById.vera);
-
-// ---- ESCORT Sedge -> Lagoon: spawn, pause freeze, trail, arrival, cleanup ----
-acceptFriend(friendById.sedge, /skiff/);
-assert.ok(getEl('questText').textContent.includes("escort Sedge's skiff to Lagoon Isle"), 'escort HUD line');
-closeDialogueUI();
-restartRecords();
-stepFrames(2);
-const npcArcOf = () => miniCtx.arcs.find(a => a.fill === '#7bf1a8' && a.r === 3);
-assert.ok(npcArcOf(), 'NPC minimap marker present after Accept');
-assert.ok(miniCtx.arcs.some(a => a.fill === '#7bf1a8' && a.r === 3.5), 'target minimap marker present');
-// Pause freeze: NPC minimap position unchanged while paused.
-resetRecords(); stepFrames(1);
-const npcBefore = { ...npcArcOf() };
-key('KeyP', true); key('KeyP', false);
-stepFrames(120);
-resetRecords(); stepFrames(1);
-const npcPaused = npcArcOf();
-assert.ok(Math.abs(npcPaused.x - npcBefore.x) < 0.01 && Math.abs(npcPaused.y - npcBefore.y) < 0.01, 'NPC frozen while paused');
-key('KeyP', true); key('KeyP', false);
-console.log('PASS escort: spawn markers + pause freeze');
-// Sail via a mid-leg open-water waypoint, sampling NPC progress, then target.
-const target = friendById.marisol;
-restartRecords();
-resetRecords(); stepFrames(1);
-const npcSpawn = { ...npcArcOf() };
-sailToSafe(1850, 1250, () => distTo(1850, 1250) < 70, 'escort mid-leg waypoint');
-stepFrames(30);
-resetRecords(); stepFrames(1);
-const npcMid = npcArcOf();
-assert.ok(npcMid && Math.hypot(npcMid.x - npcSpawn.x, npcMid.y - npcSpawn.y) > 20, 'NPC progressed by mid-leg');
-sailToSafe(target.x, target.y, () => distTo(target.x, target.y) < 65, 'escort leg to Lagoon');
-stepFrames(30);
-let arrived = mainCtx.texts.includes('Escort arrived!');
-for (let w = 0; w < 60 * 40 && !arrived; w += 30) {
+function completeEscort(f) {
+  acceptFriend(f, /skiff/);
+  assert.ok(getEl('questText').textContent.includes("escort Sedge's skiff to Lagoon Isle"), 'escort HUD line');
+  closeDialogueUI();
+  restartRecords();
+  stepFrames(2);
+  const npcArcOf = () => miniCtx.arcs.find(a => a.fill === '#7bf1a8' && a.r === 3);
+  assert.ok(npcArcOf(), 'NPC minimap marker present after Accept');
+  assert.ok(miniCtx.arcs.some(a => a.fill === '#7bf1a8' && a.r === 3.5), 'target minimap marker present');
+  resetRecords(); stepFrames(1);
+  const npcBefore = { ...npcArcOf() };
+  key('KeyP', true); key('KeyP', false);
+  stepFrames(120);
+  resetRecords(); stepFrames(1);
+  const npcPaused = npcArcOf();
+  assert.ok(Math.abs(npcPaused.x - npcBefore.x) < 0.01 && Math.abs(npcPaused.y - npcBefore.y) < 0.01, 'NPC frozen while paused');
+  key('KeyP', true); key('KeyP', false);
+  console.log('PASS escort: spawn markers + pause freeze');
+  const target = friendsParsed.find(x => x.islandId === f.destIslandId);
+  restartRecords();
+  resetRecords(); stepFrames(1);
+  const npcSpawn = { ...npcArcOf() };
+  sailToSafe(1850, 1250, () => distTo(1850, 1250) < 70, 'escort mid-leg waypoint');
   stepFrames(30);
-  if (mainCtx.texts.includes('Escort arrived!')) arrived = true;
+  resetRecords(); stepFrames(1);
+  const npcMid = npcArcOf();
+  assert.ok(npcMid && Math.hypot(npcMid.x - npcSpawn.x, npcMid.y - npcSpawn.y) > 20, 'NPC progressed by mid-leg');
+  sailToSafe(target.x, target.y, () => distTo(target.x, target.y) < 65, 'escort leg to Lagoon');
+  stepFrames(30);
+  let arrived = mainCtx.texts.includes('Escort arrived!');
+  for (let w = 0; w < 60 * 40 && !arrived; w += 30) {
+    stepFrames(30);
+    if (mainCtx.texts.includes('Escort arrived!')) arrived = true;
+  }
+  assert.ok(arrived, 'escort arrival floater (both player and NPC at target)');
+  resetRecords(); stepFrames(1);
+  const npcEnd = npcArcOf();
+  assert.ok(npcEnd && Math.hypot(npcEnd.x - npcMid.x, npcEnd.y - npcMid.y) > 20, 'NPC progressed to target');
+  console.log('PASS escort: trail follow progress + both-at-target arrival');
+  finishAtGiver(f);
+  resetRecords(); stepFrames(1);
+  assert.ok(!miniCtx.arcs.some(a => a.fill === '#7bf1a8'), 'NPC + target markers cleaned up after finish');
+  console.log('PASS escort: NPC cleaned up after done');
 }
-assert.ok(arrived, 'escort arrival floater (both player and NPC at target)');
-resetRecords(); stepFrames(1);
-const npcEnd = npcArcOf();
-assert.ok(npcEnd && Math.hypot(npcEnd.x - npcMid.x, npcEnd.y - npcMid.y) > 20, 'NPC progressed to target');
-console.log('PASS escort: trail follow progress + both-at-target arrival');
-finishAtGiver(friendById.sedge);
-resetRecords(); stepFrames(1);
-assert.ok(!miniCtx.arcs.some(a => a.fill === '#7bf1a8'), 'NPC + target markers cleaned up after finish');
-console.log('PASS escort: NPC cleaned up after done');
+
+for (const f of friendsParsed) {
+  if (f.type === 'fetch') completeFetch(f);
+  else if (f.type === 'deliver') completeDeliver(f);
+  else if (f.type === 'race') completeRace(f, f.id === 'wren');
+  else if (f.type === 'explore') completeExplore(f, f.id === 'marisol');
+  else if (f.type === 'escort') completeEscort(f);
+}
 releaseAll();
 console.log('ALL STAGE4 SMOKE CHECKS PASSED');

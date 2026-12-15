@@ -113,6 +113,11 @@ global.document = {
 global.requestAnimationFrame = cb => { rafCb = cb; };
 
 const gamePath = process.argv[2] || require('path').join(__dirname, '..', 'game.js');
+// Seed a save with Lumen done so Coralie (array index 3, fetch) is unlocked
+// under the Stage 5 unlock order without driving her deliver quest here.
+const seededSave = JSON.stringify({ version: 1, pearls: 0, winShown: false, visited: [], friends: [{ id: 'lumen', state: 'done', hearts: 1, loaded: false, delivered: true }] });
+global.localStorage = { getItem: () => seededSave, setItem: () => {}, removeItem: () => {} };
+global.window.localStorage = global.localStorage;
 vm.runInThisContext(fs.readFileSync(gamePath, 'utf8'), { filename: 'game.js' });
 
 let ts = 0;
@@ -292,21 +297,13 @@ function closeDialogueUI() {
   if (c) c.click();
 }
 
-// Nearest-neighbour autopilot tour: complete every friend's fetch quest.
-const remaining = [...friendsParsed];
+// Array-order tour: fetch friends completed in unlock order (Lumen seeded
+// done above unlocks Coralie); non-fetch friends startability-checked.
 let totalReward = 0;
-while (remaining.length) {
-  remaining.sort((a, b) => Math.hypot(a.x - boatPos.x, a.y - boatPos.y) - Math.hypot(b.x - boatPos.x, b.y - boatPos.y));
-  const f = remaining.shift();
+for (const f of friendsParsed.filter(x => x.quest.type === 'fetch')) {
   const q = f.quest;
   openFriendDialogue(f);
   assert.strictEqual(getEl('friendLabel').textContent, f.name, 'HUD label focuses ' + f.name + ' on open');
-  if (q.type !== 'fetch') {
-    assert.ok(getEl('dialogueText').textContent.length > 20 && !getEl('dialogueText').textContent.includes('{'), 'non-fetch greeting renders for ' + f.name);
-    closeDialogueUI();
-    console.log('PASS startable (non-fetch in Stage 4): ' + f.id + ' (' + q.type + ')');
-    continue;
-  }
   assert.strictEqual(getEl('friendHeartsText').textContent, f.name + ' hearts: 0 of 3', 'sr hearts focus ' + f.name);
   assert.ok(getEl('dialogueText').textContent.includes(q.itemName), 'greeting mentions items for ' + f.name);
   assert.strictEqual(getEl('dialoguePortrait').style['--portrait-skin'] !== undefined, true, 'portrait vars set for ' + f.name);
@@ -334,6 +331,13 @@ while (remaining.length) {
   assert.ok(getEl('dialogueText').textContent.length > 20, 'finished line shown for ' + f.name + ': ' + getEl('dialogueText').textContent);
   closeDialogueUI();
   console.log('PASS quest: ' + f.id + ' (' + f.name + ') complete +' + q.rewardPearls + ' pearls, hearts 1/3');
+}
+for (const f of friendsParsed.filter(x => x.quest.type !== 'fetch')) {
+  openFriendDialogue(f);
+  assert.strictEqual(getEl('friendLabel').textContent, f.name, 'HUD label focuses ' + f.name + ' on open');
+  assert.ok(getEl('dialogueText').textContent.length > 20 && !getEl('dialogueText').textContent.includes('{'), 'non-fetch dialogue renders for ' + f.name);
+  closeDialogueUI();
+  console.log('PASS startable (non-fetch in Stage 4): ' + f.id + ' (' + f.quest.type + ')');
 }
 releaseAll();
 console.log('ALL STAGE3 SMOKE CHECKS PASSED (fetch quests completed +' + totalReward + '; non-fetch friends startability-checked; full type drives in stage4-smoke)');
