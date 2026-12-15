@@ -1,0 +1,217 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0b5e7a;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #12303a;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hidden { display: none !important; }
+
+/* ---------- HUD ---------- */
+#hud {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  max-width: 320px;
+  background: rgba(255, 253, 244, 0.88);
+  border: 2px solid rgba(18, 90, 110, 0.55);
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 4px 14px rgba(0, 40, 60, 0.3);
+  pointer-events: none;
+}
+
+.hud-row { margin: 2px 0; font-size: 15px; }
+.hud-title { font-weight: 800; font-size: 17px; color: #0b5e7a; }
+.badge {
+  font-size: 11px;
+  background: #ffb85c;
+  color: #5b3000;
+  border-radius: 8px;
+  padding: 1px 7px;
+  vertical-align: middle;
+}
+.label { color: #52616a; }
+.hearts { color: #d6336c; letter-spacing: 2px; font-size: 17px; }
+.quest { font-weight: 600; color: #0b5e7a; margin-top: 5px; }
+.hint { font-size: 12px; color: #6b7c84; margin-top: 4px; }
+
+/* ---------- Top-right buttons + maps ---------- */
+#topButtons {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+  z-index: 20;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 2px solid rgba(18, 90, 110, 0.6);
+  background: rgba(255, 253, 244, 0.92);
+  color: #0b3d4d;
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-weight: 700;
+}
+
+button:active { background: #ffe1ad; }
+
+#mapWrap {
+  position: fixed;
+  top: 58px;
+  right: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+#minimap {
+  border: 2px solid rgba(255, 253, 244, 0.85);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 40, 60, 0.35);
+  background: rgba(11, 94, 122, 0.9);
+}
+
+#compass {
+  border: 2px solid rgba(255, 253, 244, 0.85);
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgba(0, 40, 60, 0.35);
+  background: rgba(255, 253, 244, 0.88);
+}
+
+/* ---------- Dialogue ---------- */
+#dialogue {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 24px));
+  background: rgba(255, 253, 244, 0.97);
+  border: 3px solid #0b5e7a;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 30, 50, 0.45);
+  padding: 14px 18px;
+  display: flex;
+  gap: 14px;
+  z-index: 30;
+}
+
+#dialoguePortrait {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #bfeef7;
+  border: 2px solid #0b5e7a;
+  position: relative;
+  overflow: hidden;
+}
+
+#dialoguePortrait::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 15px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f2c79b;
+}
+
+#dialoguePortrait::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 10px;
+  width: 34px;
+  height: 18px;
+  border-radius: 17px 17px 4px 4px;
+  background: #7a4a21;
+}
+
+.dialogue-body { flex: 1; }
+.dialogue-body h2 { margin: 0 0 4px; font-size: 19px; color: #0b5e7a; }
+.dialogue-body p { margin: 0 0 10px; font-size: 15px; line-height: 1.45; }
+#dialogueButtons { display: flex; gap: 8px; flex-wrap: wrap; }
+#dialogueButtons button.primary { background: #ffb85c; }
+
+/* ---------- Pause / help overlay ---------- */
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 40, 58, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+}
+
+.overlay-card {
+  background: #fffdf4;
+  border: 3px solid #0b5e7a;
+  border-radius: 16px;
+  padding: 20px 24px;
+  width: min(480px, calc(100vw - 32px));
+  box-shadow: 0 12px 36px rgba(0, 20, 40, 0.5);
+}
+
+.overlay-card h2 { margin-top: 0; color: #0b5e7a; }
+.overlay-card li { margin: 6px 0; font-size: 15px; }
+
+/* ---------- Touch controls ---------- */
+#touchControls {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 16px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.touch-cluster { display: flex; gap: 10px; pointer-events: none; }
+
+.touch-cluster button {
+  pointer-events: auto;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  font-size: 20px;
+  background: rgba(255, 253, 244, 0.78);
+  touch-action: none;
+}
+
+.touch-cluster button.held { background: #ffb85c; }
+#talkBtn { font-size: 15px; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+  #hud { max-width: 220px; padding: 8px 10px; }
+  .hud-row { font-size: 13px; }
+  .hud-title { font-size: 14px; }
+  .hint { display: none; }
+  #minimap { width: 124px; height: 95px; }
+  #compass { width: 60px; height: 60px; }
+  #dialogue { bottom: 88px; }
+  .touch-cluster button { width: 54px; height: 54px; }
+}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>11 Friends Ocean — Increment 1 prototype</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" aria-label="11 Friends Ocean game world"></canvas>
+
+<div id="hud" aria-live="polite">
+  <div class="hud-row hud-title">11 Friends Ocean <span class="badge">Prototype 1</span></div>
+  <div class="hud-row"><span class="label">Pearls</span> <strong id="pearlCount">0</strong></div>
+  <div class="hud-row"><span class="label">Mira</span> <span id="friendHearts" class="hearts">♡♡♡</span></div>
+  <div class="hud-row quest" id="questText">Sail to Mira's dock (gold marker) to meet your first friend.</div>
+  <div class="hud-row hint" id="hintText">WASD / arrows sail · E talk · P pause · M mute</div>
+</div>
+
+<div id="topButtons">
+  <button id="pauseBtn" type="button" aria-label="Pause or help">Pause / Help</button>
+  <button id="muteBtn" type="button" aria-label="Toggle sound">Sound: On</button>
+</div>
+
+<div id="mapWrap">
+  <canvas id="minimap" width="184" height="140" aria-label="Minimap"></canvas>
+  <canvas id="compass" width="84" height="84" aria-label="Compass and wind"></canvas>
+</div>
+
+<div id="dialogue" class="hidden" role="dialog" aria-labelledby="dialogueName">
+  <div id="dialoguePortrait" aria-hidden="true"></div>
+  <div class="dialogue-body">
+    <h2 id="dialogueName">Mira</h2>
+    <p id="dialogueText"></p>
+    <div id="dialogueButtons"></div>
+  </div>
+</div>
+
+<div id="overlay" class="hidden" role="dialog" aria-labelledby="overlayTitle">
+  <div class="overlay-card">
+    <h2 id="overlayTitle">Paused — Help</h2>
+    <ul>
+      <li><strong>W A S D / Arrow keys</strong> — turn and sail (hold W to raise speed)</li>
+      <li><strong>E</strong> — talk when near a friend's dock</li>
+      <li><strong>P / Esc</strong> — pause or resume</li>
+      <li><strong>M</strong> — mute / unmute</li>
+      <li>Touch buttons (bottom corners) work the same way.</li>
+      <li>Sail with the wind (brown arrow on the compass) for a fuller sail.
+          Shores only slow you down — no damage.</li>
+      <li>Quest: collect Mira's 3 Moon Pearls, then return to her dock.</li>
+    </ul>
+    <button id="resumeBtn" type="button">Resume</button>
+  </div>
+</div>
+
+<div id="touchControls" aria-label="Touch controls">
+  <div class="touch-cluster left-cluster">
+    <button type="button" data-hold="left" aria-label="Turn left">&#9664;</button>
+    <button type="button" data-hold="right" aria-label="Turn right">&#9654;</button>
+  </div>
+  <div class="touch-cluster right-cluster">
+    <button type="button" data-hold="back" aria-label="Slow down / reverse">&#9660;</button>
+    <button type="button" data-hold="forward" aria-label="Sail forward">&#9650;</button>
+    <button type="button" id="talkBtn" aria-label="Talk to friend">Talk</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

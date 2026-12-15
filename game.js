@@ -1,0 +1,978 @@
+'use strict';
+/*
+ * 11 Friends Ocean — Increment 1 playable prototype.
+ * Original code/art/sound, generated at runtime. No external assets.
+ * Canvas 2D ocean world larger than the viewport, sailing physics,
+ * one interactive friend (Mira) with a collect-and-return quest.
+ */
+
+(function () {
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+  var minimap = document.getElementById('minimap');
+  var mctx = minimap.getContext('2d');
+  var compass = document.getElementById('compass');
+  var cctx = compass.getContext('2d');
+
+  var WORLD_W = 2600;
+  var WORLD_H = 1900;
+  var viewW = 0;
+  var viewH = 0;
+  var time = 0;
+
+  /* ---------------- World data ---------------- */
+  var islands = [
+    { name: "Mira's Isle", x: 700, y: 700, rx: 215, ry: 150, palms: [[-90, -40], [40, -70], [110, 30], [-30, 70]] },
+    { name: 'Palm Rest', x: 1950, y: 500, rx: 245, ry: 165, palms: [[-120, 20], [20, -80], [130, -10], [-40, 90]] },
+    { name: 'Rocky Cay', x: 2120, y: 1420, rx: 205, ry: 175, palms: [[-60, -60], [90, 50]] }
+  ];
+
+  // Mira stands at the end of her dock, just offshore of island 1.
+  var friend = {
+    name: 'Mira',
+    x: islands[0].x + 235,
+    y: islands[0].y + 118,
+    state: 'notMet', // notMet -> active -> ready -> done
+    hearts: 0,
+    questGot: 0,
+    wave: true
+  };
+
+  var boat = {
+    x: 300, y: 760,
+    vx: 0, vy: 0,
+    angle: 0, // 0 = east
+    radius: 20
+  };
+
+  var DIFF = 1.03; // shore collision ellipse factor
+  var pearls = []; // regular collectible pearls (currency)
+  var questPearls = [
+    { x: 520, y: 430, taken: false, phase: 0 },
+    { x: 1180, y: 520, taken: false, phase: 2 },
+    { x: 1010, y: 1010, taken: false, phase: 4 }
+  ];
+
+  function seeded(i) {
+    var v = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+    return v - Math.floor(v);
+  }
+
+  (function scatterPearls() {
+    var placed = 0;
+    var guard = 0;
+    while (placed < 18 && guard < 600) {
+      guard++;
+      var x = 120 + seeded(placed * 3 + 1) * (WORLD_W - 240);
+      var y = 120 + seeded(placed * 3 + 2) * (WORLD_H - 240);
+      var ok = true;
+      for (var i = 0; i < islands.length; i++) {
+        var isl = islands[i];
+        var dx = (x - isl.x) / (isl.rx * 1.25);
+        var dy = (y - isl.y) / (isl.ry * 1.25);
+        if (dx * dx + dy * dy < 1) { ok = false; break; }
+      }
+      if (!ok) continue;
+      pearls.push({ x: x, y: y, taken: false, phase: seeded(placed * 7) * 6.28 });
+      placed++;
+    }
+  })();
+
+  /* ---------------- State / HUD ---------------- */
+  var pearlCount = 0;
+  var paused = false;
+  var dialogueOpen = false;
+  var friendArmed = true; // re-arm only after leaving dock radius
+  var particles = [];
+  var floaters = [];
+
+  var el = {
+    pearls: document.getElementById('pearlCount'),
+    hearts: document.getElementById('friendHearts'),
+    quest: document.getElementById('questText'),
+    hint: document.getElementById('hintText'),
+    dialogue: document.getElementById('dialogue'),
+    dlgName: document.getElementById('dialogueName'),
+    dlgText: document.getElementById('dialogueText'),
+    dlgButtons: document.getElementById('dialogueButtons'),
+    overlay: document.getElementById('overlay'),
+    muteBtn: document.getElementById('muteBtn')
+  };
+
+  function updateHUD() {
+    el.pearls.textContent = String(pearlCount);
+    var h = '';
+    for (var i = 0; i < 3; i++) h += (i < friend.hearts ? '♥' : '♡');
+    el.hearts.textContent = h;
+    if (friend.state === 'notMet') {
+      el.quest.textContent = "Sail to Mira's dock (gold marker) to meet your first friend.";
+    } else if (friend.state === 'active') {
+      el.quest.textContent = 'Quest: collect Moon Pearls ' + friend.questGot + '/3 — follow the violet markers.';
+    } else if (friend.state === 'ready') {
+      el.quest.textContent = 'Quest complete soon: return to Mira at the dock.';
+    } else {
+      el.quest.textContent = 'Mira trusts you (+1 heart). Free sail: collect pearls, chart the isles!';
+    }
+  }
+
+  /* ---------------- Audio (synthesized, guarded) ---------------- */
+  var audioCtx = null;
+  var muted = false;
+
+  function ensureAudio() {
+    if (audioCtx || muted) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    } catch (err) {
+      audioCtx = null;
+    }
+  }
+
+  function tone(freq, delay, dur, type, gain) {
+    if (!audioCtx || muted) return;
+    try {
+      var t0 = audioCtx.currentTime + delay;
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(gain || 0.08, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    } catch (err) { /* audio is optional decoration */ }
+  }
+
+  function sndPickup() { tone(880, 0, 0.12, 'sine', 0.06); tone(1318, 0.07, 0.16, 'sine', 0.05); }
+  function sndQuestPearl() { tone(1046, 0, 0.12, 'triangle', 0.07); tone(1568, 0.08, 0.2, 'triangle', 0.06); }
+  function sndQuestDone() {
+    var notes = [523, 659, 784, 1046];
+    for (var i = 0; i < notes.length; i++) tone(notes[i], i * 0.11, 0.28, 'triangle', 0.07);
+  }
+  function sndClick() { tone(660, 0, 0.06, 'square', 0.03); }
+
+  function setMuted(m) {
+    muted = m;
+    el.muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    if (!muted) ensureAudio();
+  }
+
+  /* ---------------- Input ---------------- */
+  var keys = {};
+  var touch = { left: false, right: false, forward: false, back: false };
+
+  window.addEventListener('keydown', function (e) {
+    ensureAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    keys[e.code] = true;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].indexOf(e.code) !== -1) {
+      e.preventDefault();
+    }
+    if (e.code === 'KeyP' || e.code === 'Escape') {
+      if (dialogueOpen) closeDialogue();
+      else setPaused(!paused);
+    }
+    if (e.code === 'KeyM') setMuted(!muted);
+    if (e.code === 'KeyE') tryTalk();
+    if (e.code === 'Enter' && dialogueOpen) {
+      var primary = el.dlgButtons.querySelector('button.primary');
+      if (primary) primary.click();
+    }
+  });
+  window.addEventListener('keyup', function (e) { keys[e.code] = false; });
+
+  function bindHold(button, prop) {
+    function on(e) {
+      e.preventDefault();
+      ensureAudio();
+      touch[prop] = true;
+      button.classList.add('held');
+    }
+    function off() {
+      touch[prop] = false;
+      button.classList.remove('held');
+    }
+    button.addEventListener('pointerdown', on);
+    button.addEventListener('pointerup', off);
+    button.addEventListener('pointercancel', off);
+    button.addEventListener('pointerleave', off);
+    button.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+
+  var holdButtons = document.querySelectorAll('[data-hold]');
+  for (var hb = 0; hb < holdButtons.length; hb++) {
+    bindHold(holdButtons[hb], holdButtons[hb].getAttribute('data-hold'));
+  }
+  document.getElementById('talkBtn').addEventListener('click', function () {
+    ensureAudio();
+    tryTalk();
+  });
+  document.getElementById('pauseBtn').addEventListener('click', function () { setPaused(!paused); });
+  document.getElementById('resumeBtn').addEventListener('click', function () { setPaused(false); });
+  el.muteBtn.addEventListener('click', function () { setMuted(!muted); });
+
+  function setPaused(p) {
+    paused = p;
+    el.overlay.classList.toggle('hidden', !p);
+    sndClick();
+  }
+
+  function inputActive(code) { return !!keys[code]; }
+
+  /* ---------------- Dialogue / quest ---------------- */
+  function distTo(xs, ys, xt, yt) {
+    var dx = xt - xs, dy = yt - ys;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function addFloater(x, y, text, color) {
+    floaters.push({ x: x, y: y, text: text, color: color || '#ffffff', life: 1.6 });
+  }
+
+  function burst(x, y, color, n) {
+    for (var i = 0; i < (n || 10); i++) {
+      var a = seeded(particles.length * 3 + i) * 6.283;
+      var sp = 30 + seeded(i * 7 + particles.length) * 80;
+      particles.push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30,
+        life: 0.7 + seeded(i + particles.length) * 0.4,
+        maxLife: 1.1,
+        color: color
+      });
+    }
+  }
+
+  function showDialogue(text, buttons) {
+    dialogueOpen = true;
+    el.dlgName.textContent = friend.name;
+    el.dlgText.textContent = text;
+    el.dlgButtons.innerHTML = '';
+    buttons.forEach(function (b) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = b.label;
+      if (b.primary) btn.className = 'primary';
+      btn.addEventListener('click', function () { b.action(); });
+      el.dlgButtons.appendChild(btn);
+    });
+    el.dialogue.classList.remove('hidden');
+    var first = el.dlgButtons.querySelector('button.primary') || el.dlgButtons.querySelector('button');
+    if (first) first.focus();
+  }
+
+  function closeDialogue() {
+    dialogueOpen = false;
+    el.dialogue.classList.add('hidden');
+    friendArmed = false; // must sail away before auto-reopening
+  }
+
+  var closeBtn = { label: 'Close', action: closeDialogue };
+
+  function openDialogue() {
+    ensureAudio();
+    if (friend.state === 'notMet') {
+      showDialogue(
+        "Ahoy, Captain! I'm Mira — I keep the dock on this isle. The warm current scattered my three Moon Pearls around the bay. Sail to the violet markers, gather them, and bring the glow back home. Deal?",
+        [
+          {
+            label: 'Accept quest', primary: true,
+            action: function () {
+              friend.state = 'active';
+              sndClick();
+              updateHUD();
+              showDialogue(
+                "Wonderful! Follow the violet markers — they're bobbing near this isle. Collect all three Moon Pearls and loop back to my dock.",
+                [closeBtn]
+              );
+            }
+          },
+          closeBtn
+        ]
+      );
+    } else if (friend.state === 'active') {
+      showDialogue(
+        "Still hunting? You've found " + friend.questGot + " of 3 Moon Pearls. Check your minimap — violet dots mark the rest.",
+        [closeBtn]
+      );
+    } else if (friend.state === 'ready') {
+      showDialogue(
+        'All three Moon Pearls! Feel that glow? Captain, you sail like you were born to this archipelago.',
+        [
+          {
+            label: 'Finish quest (+10 pearls)', primary: true,
+            action: function () {
+              friend.state = 'done';
+              friend.hearts = 1;
+              pearlCount += 10;
+              sndQuestDone();
+              burst(friend.x, friend.y - 30, '#ffd166', 22);
+              addFloater(friend.x, friend.y - 60, '+10 pearls · +1 heart', '#ffd166');
+              updateHUD();
+              showDialogue(
+                "There — pearls for your hold and a heart from mine. The other isles will hear of you, Captain. Come back and tell me of your travels!",
+                [closeBtn]
+              );
+            }
+          },
+          closeBtn
+        ]
+      );
+    } else {
+      showDialogue(
+        "Mira waves from her dock. 'Fair winds, Captain! Ten more friends wait out there beyond this prototype…' — well, soon enough.",
+        [closeBtn]
+      );
+    }
+  }
+
+  function tryTalk() {
+    if (dialogueOpen || paused) return;
+    if (distTo(boat.x, boat.y, friend.x, friend.y) < 190) openDialogue();
+  }
+
+  /* ---------------- Physics ---------------- */
+  function windAngle() {
+    return -0.7 + Math.sin(time * 0.05) * 0.45; // wind blows TOWARD this angle
+  }
+
+  function windFactor(angle) {
+    var w = windAngle();
+    var dot = Math.cos(angle) * Math.cos(w) + Math.sin(angle) * Math.sin(w);
+    return 0.68 + 0.42 * ((dot + 1) / 2); // 0.68 upwind .. 1.10 downwind
+  }
+
+  function update(dt) {
+    time += dt;
+    if (paused || dialogueOpen) return;
+
+    var turn = 0;
+    if (inputActive('KeyA') || inputActive('ArrowLeft') || touch.left) turn -= 1;
+    if (inputActive('KeyD') || inputActive('ArrowRight') || touch.right) turn += 1;
+    var fwd = inputActive('KeyW') || inputActive('ArrowUp') || touch.forward;
+    var back = inputActive('KeyS') || inputActive('ArrowDown') || touch.back;
+
+    var speed = Math.sqrt(boat.vx * boat.vx + boat.vy * boat.vy);
+    var turnAuthority = 0.45 + Math.min(1, speed / 140) * 0.75;
+    boat.angle += turn * 1.85 * turnAuthority * dt;
+
+    var wf = windFactor(boat.angle);
+    var accel = 0;
+    if (fwd) accel += 170 * wf;
+    if (back) accel -= 85;
+    boat.vx += Math.cos(boat.angle) * accel * dt;
+    boat.vy += Math.sin(boat.angle) * accel * dt;
+
+    // Gentle current near islands: pushes away from shore.
+    for (var ci = 0; ci < islands.length; ci++) {
+      var isl = islands[ci];
+      var cdx = boat.x - isl.x, cdy = boat.y - isl.y;
+      var n = Math.sqrt((cdx / isl.rx) * (cdx / isl.rx) + (cdy / isl.ry) * (cdy / isl.ry));
+      if (n > 1 && n < 2.1 && cdx * cdx + cdy * cdy > 1) {
+        var cl = Math.sqrt(cdx * cdx + cdy * cdy);
+        boat.vx += (cdx / cl) * 22 * dt;
+        boat.vy += (cdy / cl) * 22 * dt;
+      }
+    }
+
+    // Water drag (drift: velocity persists while turning).
+    var drag = Math.max(0, 1 - 0.85 * dt);
+    boat.vx *= drag;
+    boat.vy *= drag;
+
+    var sp = Math.sqrt(boat.vx * boat.vx + boat.vy * boat.vy);
+    var MAXS = 265;
+    if (sp > MAXS) {
+      boat.vx *= MAXS / sp;
+      boat.vy *= MAXS / sp;
+    }
+
+    boat.x += boat.vx * dt;
+    boat.y += boat.vy * dt;
+
+    // Shore slowdown + push-out (no damage).
+    for (var i = 0; i < islands.length; i++) {
+      var is2 = islands[i];
+      var dx = boat.x - is2.x, dy = boat.y - is2.y;
+      var nrm = (dx / is2.rx) * (dx / is2.rx) + (dy / is2.ry) * (dy / is2.ry);
+      if (nrm < DIFF && nrm > 0.0001) {
+        var f = Math.sqrt(DIFF / nrm);
+        boat.x = is2.x + dx * f;
+        boat.y = is2.y + dy * f;
+        // Gentle shore response: remove velocity into the shore (so the
+        // boat slides along the beach) and dampen the rest a little.
+        var gnx = dx / (is2.rx * is2.rx), gny = dy / (is2.ry * is2.ry);
+        var gl = Math.sqrt(gnx * gnx + gny * gny) || 1;
+        gnx /= gl; gny /= gl;
+        var vn = boat.vx * gnx + boat.vy * gny;
+        if (vn < 0) { boat.vx -= vn * gnx; boat.vy -= vn * gny; }
+        var shoreDamp = Math.max(0, 1 - 1.5 * dt);
+        boat.vx *= shoreDamp;
+        boat.vy *= shoreDamp;
+        el.hint.textContent = 'Shore slows you — steer back to deep water.';
+      }
+    }
+
+    // World bounds.
+    if (boat.x < 34) { boat.x = 34; boat.vx = Math.abs(boat.vx) * 0.4; }
+    if (boat.y < 34) { boat.y = 34; boat.vy = Math.abs(boat.vy) * 0.4; }
+    if (boat.x > WORLD_W - 34) { boat.x = WORLD_W - 34; boat.vx = -Math.abs(boat.vx) * 0.4; }
+    if (boat.y > WORLD_H - 34) { boat.y = WORLD_H - 34; boat.vy = -Math.abs(boat.vy) * 0.4; }
+
+    // Friend approach.
+    var fd = distTo(boat.x, boat.y, friend.x, friend.y);
+    if (fd > 170) friendArmed = true;
+    if (friendArmed && !dialogueOpen && fd < 118) openDialogue();
+
+    // Regular pearls.
+    for (var p = 0; p < pearls.length; p++) {
+      var pr = pearls[p];
+      if (pr.taken) continue;
+      if (distTo(boat.x, boat.y, pr.x, pr.y) < boat.radius + 14) {
+        pr.taken = true;
+        pearlCount++;
+        sndPickup();
+        burst(pr.x, pr.y, '#ffe9f4', 8);
+        addFloater(pr.x, pr.y - 18, '+1 pearl', '#ffffff');
+        updateHUD();
+      }
+    }
+
+    // Quest Moon Pearls.
+    if (friend.state === 'active') {
+      for (var q = 0; q < questPearls.length; q++) {
+        var qp = questPearls[q];
+        if (qp.taken) continue;
+        if (distTo(boat.x, boat.y, qp.x, qp.y) < boat.radius + 18) {
+          qp.taken = true;
+          friend.questGot++;
+          sndQuestPearl();
+          burst(qp.x, qp.y, '#c77dff', 14);
+          addFloater(qp.x, qp.y - 22, 'Moon Pearl ' + friend.questGot + '/3', '#e0aaff');
+          if (friend.questGot >= 3) friend.state = 'ready';
+          updateHUD();
+        }
+      }
+    }
+
+    // Particles / floaters.
+    for (var k = particles.length - 1; k >= 0; k--) {
+      var pt = particles[k];
+      pt.life -= dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 60 * dt;
+      if (pt.life <= 0) particles.splice(k, 1);
+    }
+    for (var f2 = floaters.length - 1; f2 >= 0; f2--) {
+      floaters[f2].life -= dt;
+      floaters[f2].y -= 26 * dt;
+      if (floaters[f2].life <= 0) floaters.splice(f2, 1);
+    }
+  }
+
+  /* ---------------- Drawing helpers ---------------- */
+  function ellipse(x, y, rx, ry) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  }
+
+  function drawPalm(x, y, s, lean) {
+    ctx.strokeStyle = '#8a5a2b';
+    ctx.lineWidth = 5 * s;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + lean * 10 * s, y - 18 * s, x + lean * 22 * s, y - 32 * s);
+    ctx.stroke();
+    var tx = x + lean * 22 * s, ty = y - 32 * s;
+    ctx.strokeStyle = '#2e8b57';
+    ctx.lineWidth = 3.4 * s;
+    for (var i = 0; i < 6; i++) {
+      var a = (i / 6) * Math.PI * 2 + lean * 0.3;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.quadraticCurveTo(
+        tx + Math.cos(a) * 18 * s, ty + Math.sin(a) * 10 * s - 8 * s,
+        tx + Math.cos(a) * 30 * s, ty + Math.sin(a) * 16 * s + 6 * s
+      );
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#6b4423';
+    ctx.beginPath(); ctx.arc(tx - 3 * s, ty + 3 * s, 3.4 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(tx + 4 * s, ty + 4 * s, 3 * s, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawDock(fromX, fromY, toX, toY) {
+    var dx = toX - fromX, dy = toY - fromY;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    var steps = Math.floor(len / 16);
+    ctx.save();
+    ctx.translate(fromX, fromY);
+    ctx.rotate(Math.atan2(dy, dx));
+    for (var i = 0; i < steps; i++) {
+      ctx.fillStyle = i % 2 ? '#a97c50' : '#8f683f';
+      ctx.fillRect(i * 16, -9, 15, 18);
+    }
+    ctx.restore();
+  }
+
+  function drawIsland(isl, index) {
+    // shallow water halo
+    ctx.fillStyle = 'rgba(160, 230, 240, 0.35)';
+    ellipse(isl.x, isl.y, isl.rx * 1.22, isl.ry * 1.3);
+    ctx.fill();
+    // sand
+    ctx.fillStyle = '#eed9a4';
+    ellipse(isl.x, isl.y, isl.rx, isl.ry);
+    ctx.fill();
+    // grass
+    ctx.fillStyle = '#69b96f';
+    ellipse(isl.x - isl.rx * 0.08, isl.y - isl.ry * 0.1, isl.rx * 0.78, isl.ry * 0.72);
+    ctx.fill();
+    // grass tufts (deterministic)
+    ctx.strokeStyle = '#3f8f4f';
+    ctx.lineWidth = 2;
+    for (var i = 0; i < 14; i++) {
+      var gx = isl.x + (seeded(index * 40 + i) - 0.5) * isl.rx * 1.3;
+      var gy = isl.y + (seeded(index * 40 + i + 20) - 0.5) * isl.ry * 1.2;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(gx - 3, gy - 7);
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(gx + 3, gy - 8);
+      ctx.stroke();
+    }
+    // dock toward south-east (toward open water / spawn side varies)
+    var dockDir = index === 0 ? { x: 1, y: 0.55 } : { x: -0.8, y: 0.6 };
+    if (index === 2) dockDir = { x: -0.6, y: -0.8 };
+    var dl = Math.sqrt(dockDir.x * dockDir.x + dockDir.y * dockDir.y);
+    var edgeX = isl.x + (dockDir.x / dl) * isl.rx * 0.82;
+    var edgeY = isl.y + (dockDir.y / dl) * isl.ry * 0.82;
+    var endX = isl.x + (dockDir.x / dl) * isl.rx * 1.16;
+    var endY = isl.y + (dockDir.y / dl) * isl.ry * 1.2;
+    drawDock(edgeX, edgeY, endX, endY);
+
+    // palms
+    for (var p = 0; p < isl.palms.length; p++) {
+      drawPalm(isl.x + isl.palms[p][0], isl.y + isl.palms[p][1], 1, seeded(index * 9 + p) > 0.5 ? 1 : -1);
+    }
+
+    if (index === 0) {
+      // Mira's cottage
+      var cx = isl.x - 70, cy = isl.y - 55;
+      ctx.fillStyle = '#fff3d6';
+      ctx.fillRect(cx - 26, cy - 8, 52, 36);
+      ctx.fillStyle = '#c65b39';
+      ctx.beginPath();
+      ctx.moveTo(cx - 34, cy - 6);
+      ctx.lineTo(cx, cy - 34);
+      ctx.lineTo(cx + 34, cy - 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#0b5e7a';
+      ctx.fillRect(cx - 7, cy + 8, 14, 20);
+    } else if (index === 2) {
+      // Little lighthouse stripes
+      var lx = isl.x + 70, ly = isl.y - 60;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(lx - 9, ly - 46, 18, 52);
+      ctx.fillStyle = '#d6495b';
+      ctx.fillRect(lx - 9, ly - 34, 18, 9);
+      ctx.fillRect(lx - 9, ly - 16, 18, 9);
+      ctx.fillStyle = '#33424a';
+      ctx.fillRect(lx - 12, ly - 54, 24, 10);
+    } else {
+      // rocks
+      ctx.fillStyle = '#9aa5ab';
+      ctx.beginPath(); ctx.arc(isl.x + 100, isl.y + 55, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(isl.x + 122, isl.y + 62, 9, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function drawPearl(x, y, r, phase, quest) {
+    var bob = Math.sin(time * 2 + phase) * 3;
+    var yy = y + bob;
+    ctx.save();
+    ctx.shadowColor = quest ? '#b388ff' : '#ffd6ec';
+    ctx.shadowBlur = quest ? 18 : 10;
+    var g = ctx.createRadialGradient(x - r * 0.35, yy - r * 0.35, r * 0.15, x, yy, r);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.55, quest ? '#e6ccff' : '#ffeef8');
+    g.addColorStop(1, quest ? '#9d4edd' : '#f7a8c9');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, yy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.beginPath();
+    ctx.arc(x - r * 0.35, yy - r * 0.35, r * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawFriend() {
+    var d = distTo(boat.x, boat.y, friend.x, friend.y);
+    var near = d < 380;
+    var waving = near && !dialogueOpen;
+    var bobY = Math.sin(time * 2.2) * 1.5;
+    var x = friend.x, y = friend.y + bobY;
+    ctx.save();
+    ctx.translate(x, y);
+    // shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ellipse(0, 18, 16, 6); ctx.fill();
+    // body (teal shirt)
+    ctx.fillStyle = '#14919b';
+    ctx.beginPath();
+    ctx.moveTo(-11, 16);
+    ctx.lineTo(-9, -8);
+    ctx.quadraticCurveTo(0, -14, 9, -8);
+    ctx.lineTo(11, 16);
+    ctx.closePath();
+    ctx.fill();
+    // head
+    ctx.fillStyle = '#f2c79b';
+    ctx.beginPath(); ctx.arc(0, -20, 11, 0, Math.PI * 2); ctx.fill();
+    // hair
+    ctx.fillStyle = '#7a4a21';
+    ctx.beginPath(); ctx.arc(0, -23, 11, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillRect(-11, -24, 4, 10);
+    ctx.fillRect(7, -24, 4, 10);
+    // eyes + smile
+    ctx.fillStyle = '#26323a';
+    ctx.beginPath(); ctx.arc(-4, -19, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(4, -19, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#26323a';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, -16, 5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    // waving arm
+    ctx.strokeStyle = '#f2c79b';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(10, -8);
+    if (waving) {
+      var wa = -2.1 + Math.sin(time * 6) * 0.35;
+      ctx.lineTo(10 + Math.cos(wa) * 16, -8 + Math.sin(wa) * 16);
+    } else {
+      ctx.lineTo(17, 4);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // name label when near
+    if (near) {
+      ctx.font = 'bold 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(255,253,244,0.9)';
+      var label = friend.name;
+      var w = ctx.measureText(label).width + 16;
+      ctx.fillRect(friend.x - w / 2, friend.y - 58, w, 22);
+      ctx.strokeStyle = '#0b5e7a';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(friend.x - w / 2, friend.y - 58, w, 22);
+      ctx.fillStyle = '#0b3d4d';
+      ctx.fillText(label, friend.x, friend.y - 43);
+    }
+  }
+
+  function drawBoat() {
+    ctx.save();
+    ctx.translate(boat.x, boat.y);
+    ctx.rotate(boat.angle);
+    // hull shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ellipse(2, 6, 30, 13); ctx.fill();
+    // hull
+    ctx.fillStyle = '#8a5a2b';
+    ctx.beginPath();
+    ctx.moveTo(-24, -10);
+    ctx.lineTo(16, -10);
+    ctx.quadraticCurveTo(30, 0, 16, 10);
+    ctx.lineTo(-24, 10);
+    ctx.quadraticCurveTo(-30, 0, -24, -10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#c98d4b';
+    ctx.beginPath();
+    ctx.moveTo(-20, -6);
+    ctx.lineTo(13, -6);
+    ctx.quadraticCurveTo(22, 0, 13, 6);
+    ctx.lineTo(-20, 6);
+    ctx.quadraticCurveTo(-24, 0, -20, -6);
+    ctx.closePath();
+    ctx.fill();
+    // mast + sail (fills with wind)
+    ctx.strokeStyle = '#5d3d1a';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(-2, -30); ctx.stroke();
+    var wf = windFactor(boat.angle);
+    var swell = 10 + wf * 10;
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#d8cfc0';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-2, -29);
+    ctx.lineTo(-2 - swell, 4);
+    ctx.lineTo(-2, 4);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // pennant
+    ctx.fillStyle = '#d6495b';
+    var fl = Math.sin(time * 7) * 2;
+    ctx.beginPath();
+    ctx.moveTo(-2, -30);
+    ctx.lineTo(-2 + 12, -27 + fl);
+    ctx.lineTo(-2, -24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBeacon(x, y, color) {
+    var pulse = (time * 0.9) % 1;
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 1 - pulse;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x, y, 14 + pulse * 26, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = color;
+    ctx.font = 'bold 20px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('!', x, y - 26 + Math.sin(time * 3) * 3);
+  }
+
+  function render() {
+    // camera with lookahead
+    var camX = boat.x - viewW / 2 + boat.vx * 0.35;
+    var camY = boat.y - viewH / 2 + boat.vy * 0.35;
+    if (WORLD_W > viewW) camX = Math.max(0, Math.min(WORLD_W - viewW, camX));
+    else camX = (WORLD_W - viewW) / 2;
+    if (WORLD_H > viewH) camY = Math.max(0, Math.min(WORLD_H - viewH, camY));
+    else camY = (WORLD_H - viewH) / 2;
+
+    ctx.save();
+    // ocean
+    var grad = ctx.createLinearGradient(0, 0, 0, viewH);
+    grad.addColorStop(0, '#1b8fb4');
+    grad.addColorStop(0.55, '#1280a6');
+    grad.addColorStop(1, '#0d6d90');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    ctx.translate(-camX, -camY);
+
+    // world border
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([18, 12]);
+    ctx.strokeRect(20, 20, WORLD_W - 40, WORLD_H - 40);
+    ctx.setLineDash([]);
+
+    // animated wave flecks (deterministic grid)
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 2;
+    var step = 95;
+    var startX = Math.floor(Math.max(0, camX - 60) / step) * step;
+    var endX = Math.min(WORLD_W, camX + viewW + 60);
+    var startY = Math.floor(Math.max(0, camY - 60) / step) * step;
+    var endY = Math.min(WORLD_H, camY + viewH + 60);
+    for (var wx = startX; wx < endX; wx += step) {
+      for (var wy = startY; wy < endY; wy += step) {
+        var ph = (wx * 0.013 + wy * 0.017);
+        var a = 0.12 + 0.12 * (0.5 + 0.5 * Math.sin(time * 1.4 + ph));
+        ctx.globalAlpha = a;
+        var wob = Math.sin(time * 1.2 + ph) * 6;
+        ctx.beginPath();
+        ctx.arc(wx + 20 + wob, wy + 30, 13, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // islands + friend
+    for (var i = 0; i < islands.length; i++) drawIsland(islands[i], i);
+
+    // regular pearls
+    for (var p = 0; p < pearls.length; p++) {
+      if (!pearls[p].taken) drawPearl(pearls[p].x, pearls[p].y, 8, pearls[p].phase, false);
+    }
+    // quest pearls
+    for (var q = 0; q < questPearls.length; q++) {
+      var qp = questPearls[q];
+      if (qp.taken) continue;
+      drawPearl(qp.x, qp.y, 13, qp.phase, true);
+      if (friend.state === 'active') drawBeacon(qp.x, qp.y, '#c77dff');
+    }
+    if (friend.state === 'notMet' || friend.state === 'ready') {
+      drawBeacon(friend.x, friend.y - 20, '#ffb703');
+    }
+
+    drawFriend();
+    drawBoat();
+
+    // particles
+    for (var k = 0; k < particles.length; k++) {
+      var pt = particles[k];
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // floating texts
+    ctx.font = 'bold 16px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    for (var f = 0; f < floaters.length; f++) {
+      var fl2 = floaters[f];
+      ctx.globalAlpha = Math.min(1, fl2.life);
+      ctx.fillStyle = '#083344';
+      ctx.fillText(fl2.text, fl2.x + 1, fl2.y + 1);
+      ctx.fillStyle = fl2.color;
+      ctx.fillText(fl2.text, fl2.x, fl2.y);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+
+    drawMinimap();
+    drawCompass();
+  }
+
+  function drawMinimap() {
+    var w = minimap.width, h = minimap.height;
+    var sx = w / WORLD_W, sy = h / WORLD_H;
+    mctx.clearRect(0, 0, w, h);
+    mctx.fillStyle = '#1280a6';
+    mctx.fillRect(0, 0, w, h);
+    for (var i = 0; i < islands.length; i++) {
+      var isl = islands[i];
+      mctx.fillStyle = '#eed9a4';
+      mctx.beginPath();
+      mctx.ellipse(isl.x * sx, isl.y * sy, isl.rx * sx, isl.ry * sy, 0, 0, Math.PI * 2);
+      mctx.fill();
+      mctx.fillStyle = '#69b96f';
+      mctx.beginPath();
+      mctx.ellipse(isl.x * sx, isl.y * sy, isl.rx * sx * 0.78, isl.ry * sy * 0.72, 0, 0, Math.PI * 2);
+      mctx.fill();
+    }
+    // friend marker
+    mctx.fillStyle = '#ffb703';
+    mctx.beginPath(); mctx.arc(friend.x * sx, friend.y * sy, 4, 0, Math.PI * 2); mctx.fill();
+    // quest pearls
+    if (friend.state === 'active') {
+      mctx.fillStyle = '#e0aaff';
+      for (var q = 0; q < questPearls.length; q++) {
+        if (questPearls[q].taken) continue;
+        mctx.beginPath();
+        mctx.arc(questPearls[q].x * sx, questPearls[q].y * sy, 3.5, 0, Math.PI * 2);
+        mctx.fill();
+      }
+    }
+    // boat
+    mctx.save();
+    mctx.translate(boat.x * sx, boat.y * sy);
+    mctx.rotate(boat.angle);
+    mctx.fillStyle = '#ffffff';
+    mctx.beginPath();
+    mctx.moveTo(6, 0); mctx.lineTo(-4, -4); mctx.lineTo(-4, 4);
+    mctx.closePath();
+    mctx.fill();
+    mctx.restore();
+  }
+
+  function drawCompass() {
+    var w = compass.width, h = compass.height;
+    var cx = w / 2, cy = h / 2, r = w / 2 - 8;
+    cctx.clearRect(0, 0, w, h);
+    cctx.strokeStyle = '#b8a888';
+    cctx.lineWidth = 1.5;
+    cctx.beginPath(); cctx.arc(cx, cy, r, 0, Math.PI * 2); cctx.stroke();
+
+    var dirs = [
+      { a: -Math.PI / 2, t: 'N' },
+      { a: 0, t: 'E' },
+      { a: Math.PI / 2, t: 'S' },
+      { a: Math.PI, t: 'W' }
+    ];
+    cctx.font = 'bold 11px system-ui, sans-serif';
+    cctx.textAlign = 'center';
+    cctx.textBaseline = 'middle';
+    for (var i = 0; i < dirs.length; i++) {
+      var rel = dirs[i].a - boat.angle - Math.PI / 2;
+      var x = cx + Math.cos(rel) * (r - 9);
+      var y = cy + Math.sin(rel) * (r - 9);
+      cctx.fillStyle = dirs[i].t === 'N' ? '#c0392b' : '#52616a';
+      cctx.fillText(dirs[i].t, x, y);
+    }
+
+    // boat heading tick (up)
+    cctx.fillStyle = '#0b5e7a';
+    cctx.beginPath();
+    cctx.moveTo(cx, cy - r + 2);
+    cctx.lineTo(cx - 5, cy - r + 13);
+    cctx.lineTo(cx + 5, cy - r + 13);
+    cctx.closePath();
+    cctx.fill();
+
+    // wind arrow (brown): direction wind blows toward, relative to heading
+    var wa = windAngle() - boat.angle - Math.PI / 2;
+    cctx.save();
+    cctx.translate(cx, cy);
+    cctx.rotate(wa + Math.PI / 2);
+    cctx.strokeStyle = '#a0682c';
+    cctx.fillStyle = '#a0682c';
+    cctx.lineWidth = 3;
+    cctx.beginPath();
+    cctx.moveTo(0, 12);
+    cctx.lineTo(0, -15);
+    cctx.stroke();
+    cctx.beginPath();
+    cctx.moveTo(0, -21);
+    cctx.lineTo(-6, -11);
+    cctx.lineTo(6, -11);
+    cctx.closePath();
+    cctx.fill();
+    cctx.restore();
+    cctx.font = '9px system-ui, sans-serif';
+    cctx.fillStyle = '#a0682c';
+    cctx.fillText('wind', cx, cy + r - 12);
+  }
+
+  /* ---------------- Resize + main loop ---------------- */
+  function resize() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    canvas.width = Math.floor(viewW * dpr);
+    canvas.height = Math.floor(viewH * dpr);
+    canvas.style.width = viewW + 'px';
+    canvas.style.height = viewH + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  updateHUD();
+
+  var lastTs = 0;
+  function frame(ts) {
+    if (!lastTs) lastTs = ts;
+    var dt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    if (dt > 0.05) dt = 0.05; // clamp big pauses
+    if (dt < 0) dt = 0;
+    update(dt);
+    render();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
