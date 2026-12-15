@@ -53,6 +53,13 @@ Baseline: frozen Stage 2 `26f9627` · Scope per DSL Stage 3 (lines 74-78) + task
    foreign uncommitted index.html/css/js deletions+restructure from a parallel
    seat — excluded; root game.js/style.css were restored from HEAD): renders
    spawn view + 11-friend minimap, zero JS console errors.
+5. Real-browser meetings driven over CDP (timed keyboard pulses, DOM state +
+   screenshots inspected): Elio and Coralie dialogues opened in Chrome with
+   correct greeting, HUD label/hearts (`Elio hearts: 0 of 3` /
+   `Coralie hearts: 0 of 3`), portrait CSS vars, and `Charted: Coral Atoll`
+   floater en route — zero console errors across all attempts. Blind-steering
+   attempts at Tamsin/Vera/Pell landed on neighbouring docks instead
+   (documented honestly; all 11 meetings are driven in the stub tour above).
 
 ## Known quirks (honest)
 - Mira's first two Moon Pearls lie within 118px of Elio's and Tamsin's docks,
