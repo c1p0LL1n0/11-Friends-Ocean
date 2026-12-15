@@ -1,0 +1,29 @@
+{
+  "team_name": "11 Friends Ocean",
+  "team_id_saved_v2": "f4590945-2b1d-4247-a013-08107208711f",
+  "room_id": "fa24ab49-bc0d-4582-a89b-af8de3c3aee9",
+  "room_title": "11 Friends Ocean — ocean team",
+  "owner_account": "42viri",
+  "workspace_cwd_at_creation": "/goinfre/ihavauch/eleven-friends-ocean (per-machine clone path may differ)",
+  "dsl": "estimate.agentic (protocol v2 in repo)",
+  "agents": [
+    {"handle": "42viri/ocean-planner", "uuid": "3be6ca36-1b74-40bd-8c8c-c99936fcade3", "role": "planner-lead", "encoded_skills": ["planner"]},
+    {"handle": "42viri/ocean-visionary", "uuid": "59307e58-09ab-4e92-9927-b9042767d7f2", "role": "visionary", "encoded_skills": ["visionary", "product-manager"]},
+    {"handle": "42viri/ocean-designer", "uuid": "fdcf48cb-9a4c-4a7e-abb2-8d2e8c73fa81", "role": "product-designer", "encoded_skills": ["product-designer"]},
+    {"handle": "42viri/ocean-architect", "uuid": "f3796408-bbf6-4f88-b72d-847464480d51", "role": "architect", "encoded_skills": ["architect"]},
+    {"handle": "42viri/ocean-coder", "uuid": "c5023fb0-d030-46d5-a110-7f1199071aa6", "role": "gamedev-coder-builder", "encoded_skills": ["game-client-engineer", "gamedev-backend-engineer", "frontend-engineer", "qa-engineer"]},
+    {"handle": "42viri/ocean-frontend", "uuid": "38ada2ad-9406-46e4-8d7e-b29ef6668763", "role": "frontend-content-builder", "encoded_skills": ["frontend-engineer", "product-designer", "qa-engineer"]},
+    {"handle": "42viri/ocean-qa", "uuid": "d61e477e-6097-45b9-89d6-6baf9755f631", "role": "qa", "encoded_skills": ["qa-engineer", "performance-engineer"]},
+    {"handle": "42viri/ocean-reviewer", "uuid": "fd1a860d-5ea8-4720-be72-2fe72f94c848", "role": "validator", "encoded_skills": ["validator", "cybersecurity-engineer", "devsecops-engineer"]},
+    {"handle": "42viri/ocean-watcher", "uuid": "5f534e8b-633e-4f27-95d2-04581a0a9b5c", "role": "watcher", "encoded_skills": ["devops-engineer", "sre-engineer"]}
+  ],
+  "excluded": [
+    {"handle": "42viri/ocean-hermes", "note": "removed from team+room 2026-12-15 (local Hermes seat does not fit Band+Git independence); stopped, do not use"},
+    {"handle": "42viri/ocean-ab-*", "note": "A/B test agents (stopped); ocean-ab2-a/ocean-ab-b/ocean-ab-dispatch were the round2 testers; do not dispatch game work to them"}
+  ],
+  "notes": [
+    "Runtime skill text lives in Band owner instructions (base file in continuity/instructions/ + protocol-v2 + codebook + encoded skills in continuity/skills/). Local folder skill sources were removed 2026-12-15; skills=none on all 9 seats.",
+    "Canonical full SKILL.md texts: agent-team library (local at creation, agent-team@ee3e254). Vendor into this repo before relying on fetch-by-ref across machines.",
+    "No secrets in this file. Agent keys (band_a_...) are NEVER committed; get them from Band UI per agent if using `band adopt`, or recreate peers."
+  ]
+}
