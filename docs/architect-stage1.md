@@ -96,8 +96,8 @@ Guards (idempotency — double-click / Enter-key / re-talk must never double-awa
 
 - **Proximity:** nearest friend by `distTo(boat, f)`. Auto-open dialogue when nearest `<118` and `f.armed` and no dialogue open; `f.armed=true` again when boat `>170` from that friend. `tryTalk()` (E / Talk button): nearest friend `<190`. No friend in range → no-op. Exactly one dialogue at a time (`dialogueOpen` global stays).
 - **Dialogue:** `showDialogue(f, text, buttons)` sets name from `f`, and sets portrait CSS vars (`--friend-skin`, `--friend-hair`, `--friend-shirt`) on `#dialoguePortrait` from `f.palette`; `style.css` uses `var(--friend-skin, #f2c79b)` etc. in `::before/::after` (fallback = Mira colors, so no-JS-var case still renders).
-- **Hearts HUD:** replace hardcoded Mira row in `index.html` with a container (e.g. `#friendHeartsList`); `updateHUD()` regenerates one compact row per friend: `Name ♥♡♡`. Stage 1 shows exactly 1 row (Mira) — identical information, generic mechanism.
-- **Quest HUD line:** deterministic priority — first `ready`, else first `active`, else first `notMet`, else all-done summary; text built from that friend's `def.quest` (itemName/got/needed), not literals.
+- **Hearts HUD (reconciled with designer, supersedes generated-rows draft):** one *focused-friend* row. `focusedFriend` = most recently talked-to friend (set wherever dialogue opens); fallback when none yet: first `ready`, else first `active`, else first `notMet`, else `friends[0]`. `updateHUD()` renders name + `♥♡♡` for the focused friend only — name label text is set by JS (remove hardcoded `Mira` from `index.html`), hearts from `focusedFriend.hearts`. Generic because the render path takes any friend; all-friends overview (if ever wanted) is a Stage 3 designer layout decision, not Stage 1.
+- **Quest HUD line:** same `focusedFriend` drives this line (never a different friend than the hearts row); text built from that friend's `def.quest` (itemName/got/needed), not literals. All-done summary only when every friend is `done` and none is focused.
 - **Drawing:** `drawIsland(isl)` switches on `isl.landmark`, dock from `isl.dockDir`. `drawFriend(f)` uses `f.palette`, waves when boat near *that* friend, labels `f.name`. Beacons: per friend when `notMet|ready`; per quest item when owner `active`. Minimap: marker per friend; item dots only for `active` owners.
 - **Help overlay text** (`index.html` "collect Mira's 3 Moon Pearls"): genericize to def-derived or plain "collect Moon Pearls" — no Mira literal outside `FRIEND_DEFS`/dialogue data.
 
@@ -142,7 +142,7 @@ no day-cycle/weather/audio work. Those are Stages 2–6 consuming §2 contracts.
 | R2 | Double award via double-click/Enter on Finish or Accept | M×M | State guards §2.3; verifier double-clicks Finish |
 | R3 | Dock/friend position drift breaks 118/170/190 radii or friend floats off dock end | M×H | Preserve `dockOffset` numbers; dock from same `dockDir`; screenshot vs baseline |
 | R4 | Scope creep: coder "helpfully" adds Stage 2–4 content inside the refactor | H×M | §5 fence; reviewer diff-checks file scope + no new content |
-| R5 | HUD rows overflow at 11 friends (later) | M×L (Stage 1: nil) | Compact generated rows now; designer owns 11-friend layout in Stage 3 |
+| R5 | HUD rows overflow at 11 friends (later) | M×L (Stage 1: nil) | Focused-friend single row now (§2.4); designer owns any 11-friend overview in Stage 3 |
 | R6 | Minimap/beacons leak inactive friends' quest items | L×M | Draw items only when owner `active` (§2.4) |
 | R7 | `id` renamed later silently orphans Stage 5 saves | L×H (later) | ADR-1 comment in code: ids are save keys, never rename |
 | R8 | Perf regression from per-frame array methods / many `shadowBlur` items | L×L now | §4 budget; plain loops, active-items-only glow |
