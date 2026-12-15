@@ -160,3 +160,9 @@ SUBMIT estimate PATH estimate.agentic DUE 2026-12-15 OWNER planner
 # SIZE target <=30 lines per message; one message = one DSL block; dispatches cite spec sections, never restate them
 # HUMAN-SUMMARY planner only, short Russian summary after each gate; internal traffic stays DSL
 # EXEMPT code/docs committed in Git (normal code/docs); comms layer only
+
+# --- Protocol v2 (appended 2026-12-15, operator amendment via ocean-watcher) ---
+# IN TASK <id> TO <role> STAGE <n> SPEC <path#section> BASE <sha> OUT <artifact-path> GATE <gate>
+# OUT HANDOFF|REPORT|VERDICT|BLOCK|FAILURE DSL-only (v1 unchanged)
+# SKILLS encoded-mandates -> Band owner instructions (all 9 seats); folder-sources REMOVED; skills=none; localMachineRefs=0; canonical SKILL.md@agent-team-ee3e254 fetch-by-ref only on BLOCK/ambiguity
+# RULE all future dispatches IN-format only, incl. operator->planner and planner->coder; Band work-task titles/comments same DSL lines; no prose tasking either direction
