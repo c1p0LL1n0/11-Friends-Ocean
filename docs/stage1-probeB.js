@@ -211,10 +211,11 @@ console.log('PASS initial HUD (focused Mira, 0/3 hearts, quest line)');
 
 
 // --- Probe B: HUD focus must follow the friend whose dialogue opens ---
-// Sail to Testa (palm-rest + dockOffset = 1750,640): auto-open must switch HUD to Testa.
+// Sail to Testa (palm-rest + dockOffset = 1750,640): locked friend opens
+// only via explicit Talk/E (Stage 7.5), and HUD must switch to Testa.
 for (let attempt = 0; attempt < 8 && getEl('dialogueName').textContent !== 'Testa'; attempt++) {
-  sailTo(1650, 780, () => dialogueOpen(), 60 * 90, 'reach Testa dock');
-  if (!dialogueOpen()) { key('KeyE', true); key('KeyE', false); stepFrames(3); } // auto-greet is speed-gated: talk on arrival
+  sailTo(1650, 780, () => dialogueOpen() || distTo(1650, 780) < 80, 60 * 90, 'reach Testa dock');
+  if (!dialogueOpen()) { releaseAll(); key('KeyE', true); key('KeyE', false); stepFrames(3); }
   if (dialogueOpen() && getEl('dialogueName').textContent !== 'Testa') {
     getEl('dialogueButtons').children.find(b => b.textContent === 'Close').click(); // dismiss en-route friend, keep sailing
   }
@@ -223,14 +224,14 @@ assert.strictEqual(getEl('dialogueName').textContent, 'Testa', 'dialogue is Test
 assert.strictEqual(getEl('friendLabel').textContent, 'Testa', 'HUD label follows focus on open: ' + getEl('friendLabel').textContent);
 assert.strictEqual(getEl('friendHeartsText').textContent, 'Testa hearts: 0 of 3', 'sr hearts follow focus');
 assert.strictEqual(getEl('dialoguePortrait').style['--portrait-shirt'], '#d6495b', 'Testa portrait var');
-console.log('PASS probeB: on first Testa auto-open HUD label/hearts switch to Testa');
+console.log('PASS probeB: on explicit Testa dialogue open HUD label/hearts switch to Testa');
 getEl('dialogueButtons').children.find(b => b.textContent === 'Close').click();
 assert(!dialogueOpen(), 'Testa dialogue closed');
 
 // Sail back to Mira: HUD must switch back on open.
 for (let attempt = 0; attempt < 6 && !(dialogueOpen() && getEl('dialogueName').textContent === 'Mira'); attempt++) {
-  sailTo(935, 818, () => dialogueOpen(), 60 * 90, 'reach Mira dock');
-  if (!dialogueOpen()) { key('KeyE', true); key('KeyE', false); stepFrames(3); }
+  sailTo(935, 818, () => dialogueOpen() || distTo(935, 818) < 80, 60 * 90, 'reach Mira dock');
+  if (!dialogueOpen()) { releaseAll(); key('KeyE', true); key('KeyE', false); stepFrames(3); }
   if (dialogueOpen() && getEl('dialogueName').textContent !== 'Mira') {
     getEl('dialogueButtons').children.find(b => b.textContent === 'Close').click(); // en-route friend, keep sailing
   }

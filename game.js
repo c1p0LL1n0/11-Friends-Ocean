@@ -78,8 +78,8 @@
         rewardPearls: 10,
         rewardHearts: 1,
         items: [
-          { x: 520, y: 430, taken: false, phase: 0 },
-          { x: 1180, y: 520, taken: false, phase: 2 },
+          { x: 375, y: 535, taken: false, phase: 0 },
+          { x: 1005, y: 520, taken: false, phase: 2 },
           { x: 1010, y: 1010, taken: false, phase: 4 }
         ]
       },
@@ -251,10 +251,10 @@
         rewardPearls: 11,
         rewardHearts: 1,
         rings: [
-          { x: 1945, y: 1171 },
-          { x: 1399, y: 1372 },
+          { x: 1865, y: 1060 },
+          { x: 1410, y: 1305 },
           { x: 1059, y: 956 },
-          { x: 1807, y: 698 }
+          { x: 1870, y: 735 }
         ],
         ringRadius: 46,
         timeLimit: 90,
@@ -327,7 +327,7 @@
         waypoints: [
           { x: 888, y: 1757, taken: false },
           { x: 1501, y: 1318, taken: false },
-          { x: 814, y: 1519, taken: false }
+          { x: 815, y: 1350, taken: false }
         ],
         visitRadius: 70,
         items: []
@@ -399,8 +399,8 @@
         rewardPearls: 12,
         rewardHearts: 1,
         waypoints: [
-          { x: 755, y: 1428, taken: false },
-          { x: 836, y: 952, taken: false },
+          { x: 700, y: 1350, taken: false },
+          { x: 825, y: 980, taken: false },
           { x: 1441, y: 1426, taken: false }
         ],
         visitRadius: 70,
@@ -1234,11 +1234,32 @@
     if (first) first.focus();
   }
 
+  // HUD focus after a dialogue closes: the current quest must never be
+  // replaced by a locked/done friend the player merely passed or talked
+  // to explicitly. Prefer the current target (first not-done friend,
+  // which is also the active/ready owner in the sequential chain).
+  function restoreHudFocus() {
+    var restore = currentTargetFriend();
+    if (!restore) {
+      for (var i = 0; i < friends.length; i++) {
+        if (friends[i].state === 'ready') { restore = friends[i]; break; }
+      }
+    }
+    if (!restore) {
+      for (var j = 0; j < friends.length; j++) {
+        if (friends[j].state === 'active') { restore = friends[j]; break; }
+      }
+    }
+    focusedFriend = restore; // null when all done: getFocusedFriend fallback
+    updateHUD();
+  }
+
   function closeDialogue() {
     dialogueOpen = false;
     el.dialogue.classList.add('hidden');
     if (dialogueFriend) dialogueFriend.armed = false; // must leave their radius to re-arm
     dialogueFriend = null;
+    restoreHudFocus();
   }
 
   var closeBtn = { label: 'Close', action: closeDialogue };
@@ -1295,6 +1316,31 @@
     var best = null;
     var bestDist = maxDist;
     for (var i = 0; i < friends.length; i++) {
+      var d = distTo(boat.x, boat.y, friends[i].x, friends[i].y);
+      if (d < bestDist) { best = friends[i]; bestDist = d; }
+    }
+    return best;
+  }
+
+  // Auto-open eligibility (Stage 7.5 hotfix): only the current target
+  // friend, or a friend whose quest is active/ready, may auto-open a
+  // dialogue by proximity. Locked (and done) friends open only via an
+  // explicit Talk/E (tryTalk), never by sailing past their dock.
+  function canAutoOpenDialogue(friend) {
+    if (!friend) return false;
+    if (friend.state === 'active' || friend.state === 'ready') return true;
+    return friend === currentTargetFriend();
+  }
+
+  // Nearest auto-open-eligible friend within maxDist, or null. Scanning
+  // eligible friends only (not nearest-then-reject) matters where docks
+  // are close: the eligible friend still greets even if an ineligible
+  // friend's dock is nearer the boat.
+  function nearestAutoFriend(maxDist) {
+    var best = null;
+    var bestDist = maxDist;
+    for (var i = 0; i < friends.length; i++) {
+      if (!canAutoOpenDialogue(friends[i])) continue;
       var d = distTo(boat.x, boat.y, friends[i].x, friends[i].y);
       if (d < bestDist) { best = friends[i]; bestDist = d; }
     }
@@ -1466,12 +1512,14 @@
     }
 
     // Friend approach: each friend re-arms after the boat leaves their
-    // radius; only the nearest in-range friend auto-opens a dialogue.
+    // radius; only the nearest auto-eligible friend (current target or
+    // active/ready owner) auto-opens a dialogue — never a locked friend
+    // whose dock the boat merely passes (Stage 7.5 hotfix).
     for (var fa = 0; fa < friends.length; fa++) {
       if (distTo(boat.x, boat.y, friends[fa].x, friends[fa].y) > 170) friends[fa].armed = true;
     }
     if (!dialogueOpen) {
-      var nearFriend = nearestFriend(118);
+      var nearFriend = nearestAutoFriend(118);
       // Auto-greet only when docking slowly, so sailing past never stalls the sim.
       if (nearFriend && nearFriend.armed && speed < 70) openDialogue(nearFriend);
     }

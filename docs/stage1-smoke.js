@@ -171,7 +171,7 @@ assert.strictEqual(
 console.log('PASS initial HUD (focused Mira, 0/3 hearts, quest line)');
 
 // --- Sail over a quest pearl BEFORE accepting: must not count (C2) ---
-sailTo(520, 430, () => distTo(520, 430) < 36, 60 * 60, 'sail over pearl pre-accept');
+sailTo(375, 535, () => distTo(375, 535) < 36, 60 * 60, 'sail over pearl pre-accept'); // Stage 7.5: relocated P1 (was 520,430, 21px from Elio dock)
 stepFrames(3);
 
 // --- Sail to Mira: auto-open within 118px, greeting + Accept ---
@@ -193,7 +193,7 @@ assert(!dialogueOpen(), 'dialogue closed after accept');
 console.log('PASS accept quest -> active, accepted line + HUD 0/3');
 
 // --- Collect the 3 Moon Pearls ---
-const items = [[520, 430], [1180, 520], [1010, 1010]];
+const items = [[375, 535], [1005, 520], [1010, 1010]]; // Stage 7.5: P1/P2 relocated >=170px from non-owner docks
 items.forEach(([x, y], idx) => {
   sailTo(x, y, () => distTo(x, y) < 36, 60 * 60, 'collect item ' + idx);
   stepFrames(3);
@@ -222,17 +222,21 @@ assert.strictEqual(getEl('questText').textContent, 'Mira trusts you (+1 heart). 
 assert.ok(getEl('dialogueText').textContent.startsWith('There — pearls for your hold'), 'finished line');
 console.log('PASS finish quest: +10 pearls, hearts 0->1 (♥♡♡), done HUD + line');
 
-// --- Close, sail away >170 to re-arm, return: farewell dialogue reopens ---
+// --- Close, sail away >170, return: done friend farewell via explicit Talk/E ---
+// Stage 7.5: done friends no longer auto-open on proximity (only current
+// target / active-ready owners auto-open); Talk/E still opens their farewell.
 getEl('dialogueButtons').children.find(b => b.textContent === 'Close').click();
 sailTo(300, 1400, () => distTo(935, 818) > 200, 60 * 60, 'sail away to re-arm');
 for (let attempt = 0; attempt < 6 && !(dialogueOpen() && getEl('dialogueName').textContent === 'Mira'); attempt++) {
-  sailTo(935, 818, () => dialogueOpen(), 60 * 60, 'return for farewell');
-  if (getEl('dialogueName').textContent !== 'Mira') {
+  sailTo(935, 818, () => dialogueOpen() || distTo(935, 818) < 80, 60 * 60, 'return for farewell');
+  if (!dialogueOpen()) { releaseAll(); key('KeyE', true); key('KeyE', false); stepFrames(3); }
+  if (dialogueOpen() && getEl('dialogueName').textContent !== 'Mira') {
     getEl('dialogueButtons').children.find(b => b.textContent === 'Close').click(); // en-route friend, keep sailing
   }
 }
+assert.ok(dialogueOpen() && getEl('dialogueName').textContent === 'Mira', 'done Mira farewell opens via Talk/E');
 assert.ok(getEl('dialogueText').textContent.startsWith('Mira waves from her dock.'), 'farewell line: ' + getEl('dialogueText').textContent);
-console.log('PASS per-friend re-arm after leaving 170px, farewell dialogue');
+console.log('PASS done friend farewell via explicit Talk/E after leaving 170px');
 
 // --- E/talk in range still opens when dialogue closed and in 190px ---
 getEl('dialogueButtons').children.find(b => b.textContent === 'Close').click();

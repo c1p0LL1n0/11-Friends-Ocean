@@ -193,7 +193,7 @@ for (let i = 0; i < parsed.length; i++) for (let j = i + 1; j < parsed.length; j
   const dx = (b.x - a.x) / (a.rx + b.rx), dy = (b.y - a.y) / (a.ry + b.ry);
   assert.ok(dx * dx + dy * dy >= 1.15, 'spacing ' + a.id + ' vs ' + b.id + ' = ' + (dx * dx + dy * dy).toFixed(2));
 }
-for (const [qx, qy] of [[520, 430], [1180, 520], [1010, 1010]]) {
+for (const [qx, qy] of [[375, 535], [1005, 520], [1010, 1010]]) { // Stage 7.5 relocated P1/P2
   for (const isl of parsed) {
     const v = ((qx - isl.x) / isl.rx) ** 2 + ((qy - isl.y) / isl.ry) ** 2;
     assert.ok(v >= 1.2, 'quest item clear of ' + isl.id + ' v=' + v.toFixed(2));
@@ -279,7 +279,7 @@ const dist = {};
 friendsParsed.forEach(f => { dist[f.type] = (dist[f.type] || 0) + 1; });
 assert.deepStrictEqual(dist, { fetch: 3, deliver: 3, race: 2, explore: 2, escort: 1 }, 'type distribution ' + JSON.stringify(dist));
 assert.strictEqual(friendById.mira.type, 'fetch');
-assert.deepStrictEqual(friendById.mira.items.map(i => [i.x, i.y]), [[520, 430], [1180, 520], [1010, 1010]], 'Mira items frozen');
+assert.deepStrictEqual(friendById.mira.items.map(i => [i.x, i.y]), [[375, 535], [1005, 520], [1010, 1010]], 'Mira items (Stage 7.5 relocated P1/P2, P3 frozen)');
 assert.strictEqual(friendById.mira.rewardPearls, 10, 'Mira reward frozen');
 assert.strictEqual(new Set(friendsParsed.map(f => f.islandId)).size, 11, 'one friend per island');
 for (const f of friendsParsed) {
