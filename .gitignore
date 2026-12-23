@@ -6,3 +6,5 @@ __pycache__/
 .DS_Store
 *.log
 *.agentic
+.band-msg-*.md
+room-transcript-*.md
